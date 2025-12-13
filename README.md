@@ -134,3 +134,5 @@
     * Implemented some optimisations to the `getNearestPair` function to roughly half the number iterations - still slow
       overall though
     * Changing the excluded pairs from a set to a `HashMap` also improved perf significantly
+    * It is still pretty slow but much better, there are algorithms that improve these which I would apply if this was
+      production code

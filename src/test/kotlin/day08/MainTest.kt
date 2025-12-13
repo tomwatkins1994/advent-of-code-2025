@@ -83,7 +83,7 @@ class MainTest {
                 listOf(
                     Position(1, 2, 3),
                     Position(2, 3, 4)
-                )
+                ), emptySet()
             )
             pair shouldBe Pair(
                 Position(1, 2, 3),
@@ -98,11 +98,77 @@ class MainTest {
                     Position(1, 2, 3),
                     Position(5, 6, 7),
                     Position(2, 3, 4)
-                )
+                ),
+                emptySet()
             )
             pair shouldBe Pair(
                 Position(1, 2, 3),
                 Position(2, 3, 4)
+            )
+        }
+
+        @Test
+        fun `get pair between 3 junctions, excluding already found pair`() {
+            val pair = getNearestPair(
+                listOf(
+                    Position(1, 2, 3),
+                    Position(2, 3, 4),
+                    Position(5, 6, 7),
+                ),
+                setOf(
+                    Pair(
+                        Position(1, 2, 3),
+                        Position(2, 3, 4)
+                    )
+                )
+            )
+            pair shouldBe Pair(
+                Position(2, 3, 4),
+                Position(5, 6, 7)
+            )
+        }
+    }
+
+    @Nested
+    inner class GetCircuitsTest {
+        @Test
+        fun `get single circuit for 1 pair`() {
+            val circuits = getCircuits(
+                listOf(
+                    Position(1, 2, 3),
+                    Position(2, 3, 4)
+                ),
+                1
+            )
+            circuits.size shouldBe 1
+            circuits[0] shouldBe listOf(
+                Pair(
+                    Position(1, 2, 3),
+                    Position(2, 3, 4)
+                )
+            )
+        }
+
+        @Test
+        fun `get single circuit for 2 pair`() {
+            val circuits = getCircuits(
+                listOf(
+                    Position(1, 2, 3),
+                    Position(2, 3, 4),
+                    Position(5, 6, 7),
+                ),
+                2
+            )
+            circuits.size shouldBe 1
+            circuits[0] shouldBe listOf(
+                Pair(
+                    Position(1, 2, 3),
+                    Position(2, 3, 4)
+                ),
+                Pair(
+                    Position(1, 2, 3),
+                    Position(5, 6, 7),
+                )
             )
         }
     }

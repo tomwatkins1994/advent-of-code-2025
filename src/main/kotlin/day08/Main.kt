@@ -36,13 +36,17 @@ fun getStraightLineDistanceBetweenPositions(from: Position, to: Position): Doubl
     )
 }
 
-fun getNearestPair(positions: List<Position>): Pair<Position, Position> {
+fun getNearestPair(positions: List<Position>, existingPairs: Set<Pair<Position, Position>>): Pair<Position, Position> {
     var shortestDistance = Double.POSITIVE_INFINITY
     var nearestPair: Pair<Position, Position>? = null
 
     for ((fromIndex, fromPosition) in positions.withIndex()) {
         for ((toIndex, toPosition) in positions.withIndex()) {
             if (fromIndex == toIndex) continue
+            if (existingPairs.contains(Pair(fromPosition, toPosition))
+                || existingPairs.contains(Pair(toPosition, fromPosition))
+            ) continue
+
             val distance = getStraightLineDistanceBetweenPositions(fromPosition, toPosition)
             if (distance < shortestDistance) {
                 shortestDistance = distance
@@ -52,4 +56,20 @@ fun getNearestPair(positions: List<Position>): Pair<Position, Position> {
     }
 
     return nearestPair!!
+}
+
+typealias Circuit = MutableList<Pair<Position, Position>>
+
+fun getCircuits(positions: List<Position>, numPairs: Int): List<Circuit> {
+    val circuits = mutableListOf<Circuit>()
+    for (i in 1..numPairs) {
+        val nearestPair = getNearestPair(positions, setOf())
+        if (circuits.isEmpty()) {
+            circuits.add(mutableListOf(nearestPair))
+        } else {
+            circuits[0].add(nearestPair)
+        }
+    }
+
+    return circuits
 }

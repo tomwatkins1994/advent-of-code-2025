@@ -19,8 +19,6 @@ fun getAnswer(input: String, numPairs: Int): Long {
         }
     }
 
-    val totalPositions = circuits.sumOf { it.size }
-
     return answer
 }
 

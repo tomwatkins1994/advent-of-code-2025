@@ -131,3 +131,5 @@
       speed maybe
     * Unsurprisingly, after some profiling, it was clear that my `getNearestPair` function was the culprit, I had a
       feeling that the double `for` loop would bite me at some point
+    * Implemented some optimisations to the `getNearestPair` function to roughly half the number iterations - still slow
+      overall though

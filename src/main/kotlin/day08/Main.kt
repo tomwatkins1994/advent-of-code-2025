@@ -143,10 +143,12 @@ fun getNearestPair(positions: List<Position>, existingPairs: Set<Pair<Position, 
     var nearestPair: Pair<Position, Position>? = null
     var loops = 0
 
-    for ((fromIndex, fromPosition) in positions.withIndex()) {
-        for ((toIndex, toPosition) in positions.withIndex()) {
+    for (i in 0 until positions.size - 1) {
+        val fromPosition = positions[i]
+        for (j in i + 1 until positions.size) {
+            val toPosition = positions[j]
+
             loops++
-            if (fromIndex == toIndex) continue
             if (existingPairs.contains(Pair(fromPosition, toPosition))
                 || existingPairs.contains(Pair(toPosition, fromPosition))
             ) continue

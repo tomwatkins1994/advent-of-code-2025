@@ -31,7 +31,7 @@ class MainTest {
                 984,92,344
                 425,690,689
             """.trimIndent()
-            val answer = getAnswer(input)
+            val answer = getAnswer(input, 10)
             answer shouldBe 40
         }
     }
@@ -72,6 +72,38 @@ class MainTest {
                 Position(3, 4, 4)
             )
             distance shouldBe 3
+        }
+    }
+
+    @Nested
+    inner class GetNearestPairTest {
+        @Test
+        fun `get pair when only 2 junctions`() {
+            val pair = getNearestPair(
+                listOf(
+                    Position(1, 2, 3),
+                    Position(2, 3, 4)
+                )
+            )
+            pair shouldBe Pair(
+                Position(1, 2, 3),
+                Position(2, 3, 4)
+            )
+        }
+
+        @Test
+        fun `get pair between 3 junctions`() {
+            val pair = getNearestPair(
+                listOf(
+                    Position(1, 2, 3),
+                    Position(5, 6, 7),
+                    Position(2, 3, 4)
+                )
+            )
+            pair shouldBe Pair(
+                Position(1, 2, 3),
+                Position(2, 3, 4)
+            )
         }
     }
 }

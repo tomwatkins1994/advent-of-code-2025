@@ -7,7 +7,7 @@ fun main() {
 
 }
 
-fun getAnswer(input: String): Long {
+fun getAnswer(input: String, connections: Int): Long {
     return 0
 }
 
@@ -34,4 +34,22 @@ fun getStraightLineDistanceBetweenPositions(from: Position, to: Position): Doubl
                 + (from.y - to.y).toDouble().pow(2.0)
                 + (from.z - to.z).toDouble().pow(2.0)
     )
+}
+
+fun getNearestPair(positions: List<Position>): Pair<Position, Position> {
+    var shortestDistance = Double.POSITIVE_INFINITY
+    var nearestPair: Pair<Position, Position>? = null
+
+    for ((fromIndex, fromPosition) in positions.withIndex()) {
+        for ((toIndex, toPosition) in positions.withIndex()) {
+            if (fromIndex == toIndex) continue
+            val distance = getStraightLineDistanceBetweenPositions(fromPosition, toPosition)
+            if (distance < shortestDistance) {
+                shortestDistance = distance
+                nearestPair = Pair(fromPosition, toPosition)
+            }
+        }
+    }
+
+    return nearestPair!!
 }

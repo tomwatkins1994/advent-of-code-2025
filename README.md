@@ -124,3 +124,8 @@
       my input, guessing this is part of the problem
     * Running my `combineCircuits` function more than once solved it - not sorted the underlying issue but since this
       could just get scrapped in part 2 I won't about it too much
+* **Part 2** - Biggest issue I had was not really understanding the where the 2 pairs came from initially
+    * Once I understood the brief it wasn't actually too bad to implement, although I had spent a lot of time
+      misunderstanding and trying to do other things
+    * My solution worked but ran *very* slow - basically brute forcing the answer it feels like, will try to improve the
+      speed maybe

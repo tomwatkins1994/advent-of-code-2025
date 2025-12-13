@@ -113,3 +113,10 @@
       Memoising the results of the `getPossibleTimelinesFromLine()` resulted in it completing pretty much instantly and
       got the right answer. So the logic was sound, just a huge amount of wasted work which collapsed at scale.
     * Recursion is definitely still not an optimal solution here, will aim to actually remember the algo next time.
+
+## Day 08
+
+* **Part 1** - Trickiest part 1 yet
+    * Spent a while with my acceptance test failing due to my merging logic being wrong
+    * Got all tests including the example passing - actual answer takes a while to run and is wrong though? Surprised by
+      that and not initially obvious where to look

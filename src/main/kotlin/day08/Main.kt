@@ -1,10 +1,12 @@
 package day08
 
+import java.io.File
 import kotlin.math.pow
 import kotlin.math.sqrt
 
 fun main() {
-
+    val answer = getAnswer(File("src/main/kotlin/day08/input.txt").readText(), 1000)
+    println("Answer: $answer")
 }
 
 fun getAnswer(input: String, numPairs: Int): Long {

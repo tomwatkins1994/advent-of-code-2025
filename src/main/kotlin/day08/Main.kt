@@ -1,5 +1,8 @@
 package day08
 
+import kotlin.math.pow
+import kotlin.math.sqrt
+
 fun main() {
 
 }
@@ -20,5 +23,15 @@ fun getPositionFromLine(line: String): Position {
         x = values[0].toInt(),
         y = values[1].toInt(),
         z = values[2].toInt()
+    )
+}
+
+fun getStraightLineDistanceBetweenPositions(from: Position, to: Position): Double {
+    if (from == to) return 0.0
+
+    return sqrt(
+        (from.x - to.x).toDouble().pow(2.0)
+                + (from.y - to.y).toDouble().pow(2.0)
+                + (from.z - to.z).toDouble().pow(2.0)
     )
 }

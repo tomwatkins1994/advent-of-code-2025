@@ -44,4 +44,34 @@ class MainTest {
             position shouldBe Position(1, 2, 3)
         }
     }
+
+    @Nested
+    inner class GetStraightLineDistanceBetweenPositionsTest {
+        @Test
+        fun `two equal positions should return 0`() {
+            val distance = getStraightLineDistanceBetweenPositions(
+                Position(1, 2, 3),
+                Position(1, 2, 3)
+            )
+            distance shouldBe 0.0
+        }
+
+        @Test
+        fun `get the distance between two positions when 2 coords are the same`() {
+            val distance = getStraightLineDistanceBetweenPositions(
+                Position(1, 2, 3),
+                Position(2, 2, 3)
+            )
+            distance shouldBe 1
+        }
+
+        @Test
+        fun `get the distance between two positions`() {
+            val distance = getStraightLineDistanceBetweenPositions(
+                Position(1, 2, 3),
+                Position(3, 4, 4)
+            )
+            distance shouldBe 3
+        }
+    }
 }

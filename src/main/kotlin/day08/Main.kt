@@ -67,7 +67,7 @@ fun getNearestPair(positions: List<Position>, existingPairs: Set<Pair<Position, 
     return nearestPair!!
 }
 
-typealias Circuit = MutableList<Pair<Position, Position>>
+typealias Circuit = MutableSet<Position>
 
 fun getCircuits(positions: List<Position>, numPairs: Int): List<Circuit> {
     val circuits = mutableListOf<Circuit>()
@@ -78,13 +78,19 @@ fun getCircuits(positions: List<Position>, numPairs: Int): List<Circuit> {
         existingPairs.add(nearestPair)
 
         if (circuits.isEmpty()) {
-            circuits.add(mutableListOf(nearestPair))
+            circuits.add(mutableSetOf(nearestPair.first, nearestPair.second))
         } else {
             val circuitToAddTo = circuits.find { circuit ->
-                val positions = circuit.flatMap { listOf(it.first, it.second) }
-                positions.contains(nearestPair.first) || positions.contains(nearestPair.second)
+                circuit.contains(nearestPair.first) || circuit.contains(nearestPair.second)
             }
-            circuitToAddTo?.add(nearestPair) ?: circuits.add(mutableListOf(nearestPair))
+            circuitToAddTo?.addAll(listOf(nearestPair.first, nearestPair.second))
+                ?: circuits.add(mutableSetOf(nearestPair.first, nearestPair.second))
+        }
+    }
+
+    for (position in positions) {
+        if (circuits.find { it.contains(position) }.isNullOrEmpty()) {
+            circuits.add(mutableSetOf(position))
         }
     }
 
@@ -97,15 +103,11 @@ fun combineCircuits(circuits: List<Circuit>): List<Circuit> {
     val newCircuits = circuits.toMutableList()
 
     for (outer in newCircuits) {
-        val outerPositions = outer.flatMap { listOf(it.first, it.second) }
-
         for (inner in newCircuits) {
             if (inner == outer) continue
-            val pairsToMove = inner.filter { pair ->
-                outerPositions.contains(pair.first) || outerPositions.contains(pair.second)
-            }
-            outer.addAll(pairsToMove)
-            inner.removeAll(pairsToMove)
+            val positionsToMove = inner.filter { outer.contains(it) }
+            outer.addAll(positionsToMove)
+            inner.removeAll(positionsToMove)
         }
     }
 

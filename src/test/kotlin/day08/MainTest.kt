@@ -142,9 +142,28 @@ class MainTest {
             )
             circuits.size shouldBe 1
             circuits[0] shouldBe listOf(
-                Pair(
+                Position(1, 2, 3),
+                Position(2, 3, 4)
+            )
+        }
+
+        @Test
+        fun `get 2 circuits for 1 pair`() {
+            val circuits = getCircuits(
+                listOf(
+                    Position(1, 2, 3),
+                    Position(2, 3, 4),
+                    Position(5, 6, 7),
+                ),
+                1
+            )
+            circuits shouldBe listOf(
+                listOf(
                     Position(1, 2, 3),
                     Position(2, 3, 4)
+                ),
+                listOf(
+                    Position(5, 6, 7)
                 )
             )
         }
@@ -161,14 +180,9 @@ class MainTest {
             )
             circuits.size shouldBe 1
             circuits[0] shouldBe listOf(
-                Pair(
-                    Position(1, 2, 3),
-                    Position(2, 3, 4)
-                ),
-                Pair(
-                    Position(2, 3, 4),
-                    Position(5, 6, 7),
-                )
+                Position(1, 2, 3),
+                Position(2, 3, 4),
+                Position(5, 6, 7),
             )
         }
 
@@ -183,25 +197,20 @@ class MainTest {
                 ),
                 2
             )
-            circuits.size shouldBe 2
             circuits shouldBe listOf(
                 listOf(
-                    Pair(
-                        Position(1, 2, 3),
-                        Position(2, 3, 4)
-                    )
+                    Position(1, 2, 3),
+                    Position(2, 3, 4)
                 ),
                 listOf(
-                    Pair(
-                        Position(5, 6, 7),
-                        Position(6, 7, 8),
-                    )
+                    Position(5, 6, 7),
+                    Position(6, 7, 8)
                 )
             )
         }
 
         @Test
-        fun `get 1 circuit for 3 pairs out far from each other`() {
+        fun `get 2 circuit for 3 pairs out far from each other`() {
             val circuits = getCircuits(
                 listOf(
                     Position(1, 2, 3),
@@ -213,18 +222,12 @@ class MainTest {
             )
             circuits shouldBe listOf(
                 listOf(
-                    Pair(
-                        Position(1, 2, 3),
-                        Position(2, 3, 4)
-                    ),
-                    Pair(
-                        Position(2, 3, 4),
-                        Position(5, 6, 7)
-                    ),
-                    Pair(
-                        Position(5, 6, 7),
-                        Position(6, 7, 8),
-                    )
+                    Position(1, 2, 3),
+                    Position(2, 3, 4),
+                    Position(5, 6, 7)
+                ),
+                listOf(
+                    Position(6, 7, 8)
                 )
             )
         }
@@ -235,11 +238,9 @@ class MainTest {
         @Test
         fun `return 1 circuit if only 1 is passed in`() {
             val circuits = listOf(
-                mutableListOf(
-                    Pair(
-                        Position(1, 2, 3),
-                        Position(2, 3, 4)
-                    )
+                mutableSetOf(
+                    Position(1, 2, 3),
+                    Position(2, 3, 4)
                 )
             )
             val combinedCircuits = combineCircuits(circuits)
@@ -249,38 +250,25 @@ class MainTest {
         @Test
         fun `combine 2 circuits`() {
             val circuits = listOf(
-                mutableListOf(
-                    Pair(
-                        Position(1, 2, 3),
-                        Position(2, 3, 4)
-                    ),
-                    Pair(
-                        Position(2, 3, 4),
-                        Position(5, 6, 7)
-                    )
+                mutableSetOf(
+                    Position(1, 2, 3),
+                    Position(2, 3, 4),
+                    Position(5, 6, 7)
                 ),
-                mutableListOf(
-                    Pair(
-                        Position(5, 6, 7),
-                        Position(6, 7, 8),
-                    )
+                mutableSetOf(
+                    Position(5, 6, 7),
+                    Position(6, 7, 8),
                 )
             )
             val combinedCircuits = combineCircuits(circuits)
             combinedCircuits shouldBe listOf(
-                listOf(
-                    Pair(
-                        Position(1, 2, 3),
-                        Position(2, 3, 4)
-                    ),
-                    Pair(
-                        Position(2, 3, 4),
-                        Position(5, 6, 7)
-                    ),
-                    Pair(
-                        Position(5, 6, 7),
-                        Position(6, 7, 8),
-                    )
+                mutableSetOf(
+                    Position(1, 2, 3),
+                    Position(2, 3, 4),
+                    Position(5, 6, 7)
+                ),
+                mutableSetOf(
+                    Position(6, 7, 8),
                 )
             )
         }

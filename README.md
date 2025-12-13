@@ -120,3 +120,7 @@
     * Spent a while with my acceptance test failing due to my merging logic being wrong
     * Got all tests including the example passing - actual answer takes a while to run and is wrong though? Surprised by
       that and not initially obvious where to look
+    * Checked the total number of positions in my circuits, and it is 1004 even though there are only 1000 positions in
+      my input, guessing this is part of the problem
+    * Running my `combineCircuits` function more than once solved it - not sorted the underlying issue but since this
+      could just get scrapped in part 2 I won't about it too much

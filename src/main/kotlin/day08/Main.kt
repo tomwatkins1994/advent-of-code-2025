@@ -19,6 +19,8 @@ fun getAnswer(input: String, numPairs: Int): Long {
         }
     }
 
+    val totalPositions = circuits.sumOf { it.size }
+
     return answer
 }
 
@@ -97,7 +99,7 @@ fun getCircuits(positions: List<Position>, numPairs: Int): List<Circuit> {
     }
 
     val positionsInCircuit = circuits.flatten().sortedBy { it.x }
-    return combineCircuits(circuits)
+    return combineCircuits(combineCircuits(circuits))
 }
 
 fun combineCircuits(circuits: List<Circuit>): List<Circuit> {
@@ -105,9 +107,9 @@ fun combineCircuits(circuits: List<Circuit>): List<Circuit> {
 
     val newCircuits = circuits.toMutableList()
 
-    for (outer in newCircuits) {
-        for (inner in newCircuits) {
-            if (inner == outer) continue
+    for ((outerIndex, outer) in newCircuits.withIndex()) {
+        for ((innerIndex, inner) in newCircuits.withIndex()) {
+            if (innerIndex == outerIndex) continue
             if (inner.any { outer.contains(it) }) {
                 outer.addAll(inner)
                 inner.removeAll(inner)

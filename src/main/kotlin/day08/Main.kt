@@ -106,7 +106,6 @@ fun combineCircuits(circuits: List<Circuit>): List<Circuit> {
         for (inner in newCircuits) {
             if (inner == outer) continue
             val positionsToMove = inner.filter { outer.contains(it) }
-            outer.addAll(positionsToMove)
             inner.removeAll(positionsToMove)
         }
     }

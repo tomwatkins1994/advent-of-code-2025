@@ -141,27 +141,30 @@ fun getStraightLineDistanceBetweenPositions(from: Position, to: Position): Doubl
 fun getNearestPair(positions: List<Position>, existingPairs: Set<Pair<Position, Position>>): Pair<Position, Position>? {
     var shortestDistance = Double.POSITIVE_INFINITY
     var nearestPair: Pair<Position, Position>? = null
-    var loops = 0
+
+    val exclusionMap = HashMap<Position, MutableSet<Position>>()
+    for ((p1, p2) in existingPairs) {
+        exclusionMap.getOrPut(p1) { HashSet() }.add(p2)
+        exclusionMap.getOrPut(p2) { HashSet() }.add(p1)
+    }
 
     for (i in 0 until positions.size - 1) {
         val fromPosition = positions[i]
         for (j in i + 1 until positions.size) {
             val toPosition = positions[j]
 
-            loops++
-            if (existingPairs.contains(Pair(fromPosition, toPosition))
-                || existingPairs.contains(Pair(toPosition, fromPosition))
-            ) continue
+            if (exclusionMap[fromPosition]?.contains(toPosition) == true) {
+                continue
+            }
 
             val distance = getStraightLineDistanceBetweenPositions(fromPosition, toPosition)
             if (distance < shortestDistance) {
                 shortestDistance = distance
-                nearestPair = Pair(fromPosition, toPosition)
+                nearestPair = fromPosition to toPosition
             }
         }
     }
 
-    println("Loops: $loops")
     return nearestPair
 }
 

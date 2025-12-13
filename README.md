@@ -113,3 +113,26 @@
       Memoising the results of the `getPossibleTimelinesFromLine()` resulted in it completing pretty much instantly and
       got the right answer. So the logic was sound, just a huge amount of wasted work which collapsed at scale.
     * Recursion is definitely still not an optimal solution here, will aim to actually remember the algo next time.
+
+## Day 08
+
+* **Part 1** - Trickiest part 1 yet
+    * Spent a while with my acceptance test failing due to my merging logic being wrong
+    * Got all tests including the example passing - actual answer takes a while to run and is wrong though? Surprised by
+      that and not initially obvious where to look
+    * Checked the total number of positions in my circuits, and it is 1004 even though there are only 1000 positions in
+      my input, guessing this is part of the problem
+    * Running my `combineCircuits` function more than once solved it - not sorted the underlying issue but since this
+      could just get scrapped in part 2 I won't about it too much
+* **Part 2** - Biggest issue I had was not really understanding the where the 2 pairs came from initially
+    * Once I understood the brief it wasn't actually too bad to implement, although I had spent a lot of time
+      misunderstanding and trying to do other things
+    * My solution worked but ran *very* slow - basically brute forcing the answer it feels like, will try to improve the
+      speed maybe
+    * Unsurprisingly, after some profiling, it was clear that my `getNearestPair` function was the culprit, I had a
+      feeling that the double `for` loop would bite me at some point
+    * Implemented some optimisations to the `getNearestPair` function to roughly half the number iterations - still slow
+      overall though
+    * Changing the excluded pairs from a set to a `HashMap` also improved perf significantly
+    * It is still pretty slow but much better, there are algorithms that improve these which I would apply if this was
+      production code

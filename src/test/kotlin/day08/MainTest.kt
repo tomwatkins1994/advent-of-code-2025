@@ -210,7 +210,7 @@ class MainTest {
         }
 
         @Test
-        fun `get 2 circuit for 3 pairs out far from each other`() {
+        fun `get 1 circuit for 3 pairs out far from each other`() {
             val circuits = getCircuits(
                 listOf(
                     Position(1, 2, 3),
@@ -224,9 +224,7 @@ class MainTest {
                 listOf(
                     Position(1, 2, 3),
                     Position(2, 3, 4),
-                    Position(5, 6, 7)
-                ),
-                listOf(
+                    Position(5, 6, 7),
                     Position(6, 7, 8)
                 )
             )
@@ -265,10 +263,40 @@ class MainTest {
                 mutableSetOf(
                     Position(1, 2, 3),
                     Position(2, 3, 4),
+                    Position(5, 6, 7),
+                    Position(6, 7, 8),
+                )
+            )
+        }
+
+        @Test
+        fun `combine 3 circuits but with 1 not overlapping`() {
+            val circuits = listOf(
+                mutableSetOf(
+                    Position(1, 2, 3),
+                    Position(2, 3, 4),
                     Position(5, 6, 7)
                 ),
                 mutableSetOf(
+                    Position(5, 6, 7),
                     Position(6, 7, 8),
+                ),
+                mutableSetOf(
+                    Position(7, 8, 9),
+                    Position(8, 9, 10),
+                )
+            )
+            val combinedCircuits = combineCircuits(circuits)
+            combinedCircuits shouldBe listOf(
+                mutableSetOf(
+                    Position(1, 2, 3),
+                    Position(2, 3, 4),
+                    Position(5, 6, 7),
+                    Position(6, 7, 8),
+                ),
+                mutableSetOf(
+                    Position(7, 8, 9),
+                    Position(8, 9, 10),
                 )
             )
         }

@@ -94,6 +94,7 @@ fun getCircuits(positions: List<Position>, numPairs: Int): List<Circuit> {
         }
     }
 
+    val positionsInCircuit = circuits.flatten().sortedBy { it.x }
     return combineCircuits(circuits)
 }
 
@@ -105,8 +106,10 @@ fun combineCircuits(circuits: List<Circuit>): List<Circuit> {
     for (outer in newCircuits) {
         for (inner in newCircuits) {
             if (inner == outer) continue
-            val positionsToMove = inner.filter { outer.contains(it) }
-            inner.removeAll(positionsToMove)
+            if (inner.any { outer.contains(it) }) {
+                outer.addAll(inner)
+                inner.removeAll(inner)
+            }
         }
     }
 

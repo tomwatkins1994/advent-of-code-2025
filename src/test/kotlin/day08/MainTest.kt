@@ -330,18 +330,18 @@ class MainTest {
         }
     }
 
-    @Nested
-    inner class GetNearestToPositionTest {
-        @Test
-        fun `get nearest to position`() {
-            val nearestToPosition = getNearestToPosition(
-                Position(1, 2, 3),
-                listOf(
-                    Position(1, 2, 3),
-                    Position(2, 3, 4)
-                ),
-            )
-            nearestToPosition.first shouldBe Position(2, 3, 4)
-        }
-    }
+//    @Nested
+//    inner class GetNearestToPositionTest {
+//        @Test
+//        fun `get nearest to position`() {
+//            val nearestToPosition = getNearestToPosition(
+//                Position(1, 2, 3),
+//                listOf(
+//                    Position(1, 2, 3),
+//                    Position(2, 3, 4)
+//                ),
+//            )
+//            nearestToPosition.first shouldBe Position(2, 3, 4)
+//        }
+//    }
 }

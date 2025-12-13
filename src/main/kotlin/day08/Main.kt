@@ -67,11 +67,15 @@ fun getCircuits(positions: List<Position>, numPairs: Int): List<Circuit> {
     for (i in 1..numPairs) {
         val nearestPair = getNearestPair(positions, existingPairs)
         existingPairs.add(nearestPair)
-        
+
         if (circuits.isEmpty()) {
             circuits.add(mutableListOf(nearestPair))
         } else {
-            circuits[0].add(nearestPair)
+            val circuitToAddTo = circuits.find { circuit ->
+                val positions = circuit.flatMap { listOf(it.first, it.second) }
+                positions.contains(nearestPair.first) || positions.contains(nearestPair.second)
+            }
+            circuitToAddTo?.add(nearestPair) ?: circuits.add(mutableListOf(nearestPair))
         }
     }
 

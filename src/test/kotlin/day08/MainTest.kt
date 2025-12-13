@@ -171,5 +171,33 @@ class MainTest {
                 )
             )
         }
+
+        @Test
+        fun `get 2 circuits for 2 pairs out far from each other`() {
+            val circuits = getCircuits(
+                listOf(
+                    Position(1, 2, 3),
+                    Position(2, 3, 4),
+                    Position(5, 6, 7),
+                    Position(6, 7, 8),
+                ),
+                2
+            )
+            circuits.size shouldBe 2
+            circuits shouldBe listOf(
+                listOf(
+                    Pair(
+                        Position(1, 2, 3),
+                        Position(2, 3, 4)
+                    )
+                ),
+                listOf(
+                    Pair(
+                        Position(5, 6, 7),
+                        Position(6, 7, 8),
+                    )
+                )
+            )
+        }
     }
 }

@@ -129,3 +129,5 @@
       misunderstanding and trying to do other things
     * My solution worked but ran *very* slow - basically brute forcing the answer it feels like, will try to improve the
       speed maybe
+    * Unsurprisingly, after some profiling, it was clear that my `getNearestPair` function was the culprit, I had a
+      feeling that the double `for` loop would bite me at some point

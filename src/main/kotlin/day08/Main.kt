@@ -3,10 +3,11 @@ package day08
 import java.io.File
 import kotlin.math.pow
 import kotlin.math.sqrt
+import kotlin.system.measureTimeMillis
 
 fun main() {
-    val p1answer = getPart1Answer(File("src/main/kotlin/day08/input.txt").readText(), 1000)
-    println("Part 1 answer: $p1answer")
+//    val p1answer = getPart1Answer(File("src/main/kotlin/day08/input.txt").readText(), 1000)
+//    println("Part 1 answer: $p1answer")
 
     val p2answer = getPart2Answer(File("src/main/kotlin/day08/input.txt").readText())
     println("Answer: $p2answer")
@@ -72,25 +73,36 @@ fun getFinalPair(positions: List<Position>): Pair<Position, Position> {
     var circuit = mutableSetOf<Position>()
     var circuits = mutableListOf<Circuit>()
     val existingPairs = mutableSetOf<Pair<Position, Position>>()
+    var count = 0
 
     while (circuit.size < positions.size) {
-        val nearestPair = getNearestPair(positions, existingPairs)
-        if (nearestPair == null) break
+        val nearestPairMs = measureTimeMillis {
+            val nearestPair = getNearestPair(positions, existingPairs)
+            if (nearestPair == null) break
 
-        existingPairs.add(nearestPair)
+            existingPairs.add(nearestPair)
 
-        if (circuits.isEmpty()) {
-            circuits.add(mutableSetOf(nearestPair.first, nearestPair.second))
-        } else {
-            val circuitToAddTo = circuits.find { circuit ->
-                circuit.contains(nearestPair.first) || circuit.contains(nearestPair.second)
+            if (circuits.isEmpty()) {
+                circuits.add(mutableSetOf(nearestPair.first, nearestPair.second))
+            } else {
+                val circuitToAddTo = circuits.find { circuit ->
+                    circuit.contains(nearestPair.first) || circuit.contains(nearestPair.second)
+                }
+                circuitToAddTo?.addAll(listOf(nearestPair.first, nearestPair.second))
+                    ?: circuits.add(mutableSetOf(nearestPair.first, nearestPair.second))
             }
-            circuitToAddTo?.addAll(listOf(nearestPair.first, nearestPair.second))
-                ?: circuits.add(mutableSetOf(nearestPair.first, nearestPair.second))
-        }
 
-        circuits = combineCircuits(circuits).toMutableList()
-        circuit = circuits[0]
+
+        }
+        println("Count: $count - Nearest Pair: ${nearestPairMs}ms")
+
+        val combinedCircuitsMs = measureTimeMillis {
+            circuits = combineCircuits(circuits).toMutableList()
+            circuit = circuits[0]
+        }
+        println("Count: $count - Positions: ${circuit.size} - Combine Circuits: ${combinedCircuitsMs}ms")
+
+        count++
     }
 
     return existingPairs.last()
@@ -129,9 +141,11 @@ fun getStraightLineDistanceBetweenPositions(from: Position, to: Position): Doubl
 fun getNearestPair(positions: List<Position>, existingPairs: Set<Pair<Position, Position>>): Pair<Position, Position>? {
     var shortestDistance = Double.POSITIVE_INFINITY
     var nearestPair: Pair<Position, Position>? = null
+    var loops = 0
 
     for ((fromIndex, fromPosition) in positions.withIndex()) {
         for ((toIndex, toPosition) in positions.withIndex()) {
+            loops++
             if (fromIndex == toIndex) continue
             if (existingPairs.contains(Pair(fromPosition, toPosition))
                 || existingPairs.contains(Pair(toPosition, fromPosition))
@@ -145,6 +159,7 @@ fun getNearestPair(positions: List<Position>, existingPairs: Set<Pair<Position, 
         }
     }
 
+    println("Loops: $loops")
     return nearestPair
 }
 

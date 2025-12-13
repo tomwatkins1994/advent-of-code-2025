@@ -5,11 +5,11 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 
 fun main() {
-    val answer = getAnswer(File("src/main/kotlin/day08/input.txt").readText(), 1000)
+    val answer = getPart1Answer(File("src/main/kotlin/day08/input.txt").readText(), 1000)
     println("Answer: $answer")
 }
 
-fun getAnswer(input: String, numPairs: Int): Long {
+fun getPart1Answer(input: String, numPairs: Int): Long {
     val positions = input.lines().map { getPositionFromLine(it) }
     val circuits = getCircuits(positions, numPairs)
     var answer = 1L
@@ -18,6 +18,15 @@ fun getAnswer(input: String, numPairs: Int): Long {
             answer *= it.size
         }
     }
+
+    return answer
+}
+
+fun getPart2Answer(input: String): Long {
+    val positions = input.lines().map { getPositionFromLine(it) }
+    val circuits = getCircuits(positions, 10000)
+
+    var answer = 1L
 
     return answer
 }
@@ -47,7 +56,7 @@ fun getStraightLineDistanceBetweenPositions(from: Position, to: Position): Doubl
     )
 }
 
-fun getNearestPair(positions: List<Position>, existingPairs: Set<Pair<Position, Position>>): Pair<Position, Position> {
+fun getNearestPair(positions: List<Position>, existingPairs: Set<Pair<Position, Position>>): Pair<Position, Position>? {
     var shortestDistance = Double.POSITIVE_INFINITY
     var nearestPair: Pair<Position, Position>? = null
 
@@ -66,7 +75,7 @@ fun getNearestPair(positions: List<Position>, existingPairs: Set<Pair<Position, 
         }
     }
 
-    return nearestPair!!
+    return nearestPair
 }
 
 typealias Circuit = MutableSet<Position>
@@ -77,6 +86,8 @@ fun getCircuits(positions: List<Position>, numPairs: Int): List<Circuit> {
 
     for (i in 1..numPairs) {
         val nearestPair = getNearestPair(positions, existingPairs)
+        if (nearestPair == null) break
+
         existingPairs.add(nearestPair)
 
         if (circuits.isEmpty()) {
@@ -96,7 +107,6 @@ fun getCircuits(positions: List<Position>, numPairs: Int): List<Circuit> {
         }
     }
 
-    val positionsInCircuit = circuits.flatten().sortedBy { it.x }
     return combineCircuits(combineCircuits(circuits))
 }
 
@@ -116,4 +126,11 @@ fun combineCircuits(circuits: List<Circuit>): List<Circuit> {
     }
 
     return newCircuits.filter { it.isNotEmpty() }
+}
+
+fun getNearestToPosition(position: Position, positions: List<Position>): Pair<Position, Double> {
+    return positions
+        .filter { it != position }
+        .map { Pair(it, getStraightLineDistanceBetweenPositions(position, it)) }
+        .minBy { it.second }
 }

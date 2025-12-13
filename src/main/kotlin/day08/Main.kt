@@ -62,8 +62,12 @@ typealias Circuit = MutableList<Pair<Position, Position>>
 
 fun getCircuits(positions: List<Position>, numPairs: Int): List<Circuit> {
     val circuits = mutableListOf<Circuit>()
+    val existingPairs = mutableSetOf<Pair<Position, Position>>()
+
     for (i in 1..numPairs) {
-        val nearestPair = getNearestPair(positions, setOf())
+        val nearestPair = getNearestPair(positions, existingPairs)
+        existingPairs.add(nearestPair)
+        
         if (circuits.isEmpty()) {
             circuits.add(mutableListOf(nearestPair))
         } else {

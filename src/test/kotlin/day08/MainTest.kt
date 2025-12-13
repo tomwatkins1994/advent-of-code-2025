@@ -166,7 +166,7 @@ class MainTest {
                     Position(2, 3, 4)
                 ),
                 Pair(
-                    Position(1, 2, 3),
+                    Position(2, 3, 4),
                     Position(5, 6, 7),
                 )
             )

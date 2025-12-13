@@ -5,12 +5,14 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 
 fun main() {
-//    val p1answer = getPart1Answer(File("src/main/kotlin/day08/input.txt").readText(), 1000)
-//    println("Part 1 answer: $p1answer")
+    val p1answer = getPart1Answer(File("src/main/kotlin/day08/input.txt").readText(), 1000)
+    println("Part 1 answer: $p1answer")
 
     val p2answer = getPart2Answer(File("src/main/kotlin/day08/input.txt").readText())
     println("Answer: $p2answer")
 }
+
+// Part 1
 
 fun getPart1Answer(input: String, numPairs: Int): Long {
     val positions = input.lines().map { getPositionFromLine(it) }
@@ -24,6 +26,38 @@ fun getPart1Answer(input: String, numPairs: Int): Long {
 
     return answer
 }
+
+fun getCircuits(positions: List<Position>, numPairs: Int): List<Circuit> {
+    val circuits = mutableListOf<Circuit>()
+    val existingPairs = mutableSetOf<Pair<Position, Position>>()
+
+    for (i in 1..numPairs) {
+        val nearestPair = getNearestPair(positions, existingPairs)
+        if (nearestPair == null) break
+
+        existingPairs.add(nearestPair)
+
+        if (circuits.isEmpty()) {
+            circuits.add(mutableSetOf(nearestPair.first, nearestPair.second))
+        } else {
+            val circuitToAddTo = circuits.find { circuit ->
+                circuit.contains(nearestPair.first) || circuit.contains(nearestPair.second)
+            }
+            circuitToAddTo?.addAll(listOf(nearestPair.first, nearestPair.second))
+                ?: circuits.add(mutableSetOf(nearestPair.first, nearestPair.second))
+        }
+    }
+
+    for (position in positions) {
+        if (circuits.find { it.contains(position) }.isNullOrEmpty()) {
+            circuits.add(mutableSetOf(position))
+        }
+    }
+
+    return combineCircuits(circuits)
+}
+
+// Part 2
 
 fun getPart2Answer(input: String): Long {
     val positions = input.lines().map { getPositionFromLine(it) }
@@ -62,11 +96,16 @@ fun getFinalPair(positions: List<Position>): Pair<Position, Position> {
     return existingPairs.last()
 }
 
+
+// Shared code
+
 data class Position(
     val x: Int,
     val y: Int,
     val z: Int
 )
+
+typealias Circuit = MutableSet<Position>
 
 fun getPositionFromLine(line: String): Position {
     val values = line.split(",")
@@ -109,59 +148,28 @@ fun getNearestPair(positions: List<Position>, existingPairs: Set<Pair<Position, 
     return nearestPair
 }
 
-typealias Circuit = MutableSet<Position>
-
-fun getCircuits(positions: List<Position>, numPairs: Int): List<Circuit> {
-    val circuits = mutableListOf<Circuit>()
-    val existingPairs = mutableSetOf<Pair<Position, Position>>()
-
-    for (i in 1..numPairs) {
-        val nearestPair = getNearestPair(positions, existingPairs)
-        if (nearestPair == null) break
-
-        existingPairs.add(nearestPair)
-
-        if (circuits.isEmpty()) {
-            circuits.add(mutableSetOf(nearestPair.first, nearestPair.second))
-        } else {
-            val circuitToAddTo = circuits.find { circuit ->
-                circuit.contains(nearestPair.first) || circuit.contains(nearestPair.second)
-            }
-            circuitToAddTo?.addAll(listOf(nearestPair.first, nearestPair.second))
-                ?: circuits.add(mutableSetOf(nearestPair.first, nearestPair.second))
-        }
-    }
-
-    for (position in positions) {
-        if (circuits.find { it.contains(position) }.isNullOrEmpty()) {
-            circuits.add(mutableSetOf(position))
-        }
-    }
-
-    return combineCircuits(combineCircuits(circuits))
-}
-
 fun combineCircuits(circuits: List<Circuit>): List<Circuit> {
     if (circuits.size == 1) return circuits
 
     val newCircuits = circuits.toMutableList()
 
-    for ((outerIndex, outer) in newCircuits.withIndex()) {
-        for ((innerIndex, inner) in newCircuits.withIndex()) {
-            if (innerIndex == outerIndex) continue
-            if (inner.any { outer.contains(it) }) {
-                outer.addAll(inner)
-                inner.removeAll(inner)
+    while (true) {
+        var madeChanges = false
+        for ((outerIndex, outer) in newCircuits.withIndex()) {
+            for ((innerIndex, inner) in newCircuits.withIndex()) {
+                if (innerIndex == outerIndex) continue
+                if (inner.any { outer.contains(it) }) {
+                    outer.addAll(inner)
+                    inner.removeAll(inner)
+                    madeChanges = true
+                }
             }
+        }
+        if (!madeChanges) {
+            break
         }
     }
 
+
     return newCircuits.filter { it.isNotEmpty() }
 }
-
-//fun getNearestToPosition(position: Position, positions: List<Position>): Pair<Position, Double> {
-//    return positions
-//        .filter { it != position }
-//        .map { Pair(it, getStraightLineDistanceBetweenPositions(position, it)) }
-//        .minBy { it.second }
-//}

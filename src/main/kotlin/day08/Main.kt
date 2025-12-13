@@ -3,7 +3,6 @@ package day08
 import java.io.File
 import kotlin.math.pow
 import kotlin.math.sqrt
-import kotlin.system.measureTimeMillis
 
 fun main() {
 //    val p1answer = getPart1Answer(File("src/main/kotlin/day08/input.txt").readText(), 1000)
@@ -75,38 +74,27 @@ fun getFinalPair(positions: List<Position>): Pair<Position, Position> {
     var circuits = mutableListOf<Circuit>()
     val pairs = mutableSetOf<Pair<Position, Position>>()
     val exclusionMap = HashMap<Position, MutableSet<Position>>()
-    var count = 0
 
     while (circuit.size < positions.size) {
-        val nearestPairMs = measureTimeMillis {
-            val nearestPair = getNearestPair(positions, exclusionMap)
-            if (nearestPair == null) break
+        val nearestPair = getNearestPair(positions, exclusionMap)
+        if (nearestPair == null) break
 
-            pairs.add(nearestPair)
-            exclusionMap.getOrPut(nearestPair.first) { HashSet() }.add(nearestPair.second)
-            exclusionMap.getOrPut(nearestPair.second) { HashSet() }.add(nearestPair.first)
+        pairs.add(nearestPair)
+        exclusionMap.getOrPut(nearestPair.first) { HashSet() }.add(nearestPair.second)
+        exclusionMap.getOrPut(nearestPair.second) { HashSet() }.add(nearestPair.first)
 
-            if (circuits.isEmpty()) {
-                circuits.add(mutableSetOf(nearestPair.first, nearestPair.second))
-            } else {
-                val circuitToAddTo = circuits.find { circuit ->
-                    circuit.contains(nearestPair.first) || circuit.contains(nearestPair.second)
-                }
-                circuitToAddTo?.addAll(listOf(nearestPair.first, nearestPair.second))
-                    ?: circuits.add(mutableSetOf(nearestPair.first, nearestPair.second))
+        if (circuits.isEmpty()) {
+            circuits.add(mutableSetOf(nearestPair.first, nearestPair.second))
+        } else {
+            val circuitToAddTo = circuits.find { circuit ->
+                circuit.contains(nearestPair.first) || circuit.contains(nearestPair.second)
             }
-
-
+            circuitToAddTo?.addAll(listOf(nearestPair.first, nearestPair.second))
+                ?: circuits.add(mutableSetOf(nearestPair.first, nearestPair.second))
         }
-        println("Count: $count - Nearest Pair: ${nearestPairMs}ms")
 
-        val combinedCircuitsMs = measureTimeMillis {
-            circuits = combineCircuits(circuits).toMutableList()
-            circuit = circuits[0]
-        }
-        println("Count: $count - Positions: ${circuit.size} - Combine Circuits: ${combinedCircuitsMs}ms")
-
-        count++
+        circuits = combineCircuits(circuits).toMutableList()
+        circuit = circuits[0]
     }
 
     return pairs.last()

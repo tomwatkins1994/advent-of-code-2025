@@ -111,7 +111,7 @@ class MainTest {
                 listOf(
                     Position(1, 2, 3),
                     Position(2, 3, 4)
-                ), emptySet()
+                )
             )
             pair shouldBe Pair(
                 Position(1, 2, 3),
@@ -126,8 +126,7 @@ class MainTest {
                     Position(1, 2, 3),
                     Position(5, 6, 7),
                     Position(2, 3, 4)
-                ),
-                emptySet()
+                )
             )
             pair shouldBe Pair(
                 Position(1, 2, 3),
@@ -143,11 +142,8 @@ class MainTest {
                     Position(2, 3, 4),
                     Position(5, 6, 7),
                 ),
-                setOf(
-                    Pair(
-                        Position(1, 2, 3),
-                        Position(2, 3, 4)
-                    )
+                hashMapOf(
+                    Position(1, 2, 3) to mutableSetOf(Position(2, 3, 4))
                 )
             )
             pair shouldBe Pair(

@@ -30,13 +30,14 @@ fun getPart1Answer(input: String, numPairs: Int): Long {
 
 fun getCircuits(positions: List<Position>, numPairs: Int): List<Circuit> {
     val circuits = mutableListOf<Circuit>()
-    val existingPairs = mutableSetOf<Pair<Position, Position>>()
+    val exclusionMap = HashMap<Position, MutableSet<Position>>()
 
     for (i in 1..numPairs) {
-        val nearestPair = getNearestPair(positions, existingPairs)
+        val nearestPair = getNearestPair(positions, exclusionMap)
         if (nearestPair == null) break
 
-        existingPairs.add(nearestPair)
+        exclusionMap.getOrPut(nearestPair.first) { HashSet() }.add(nearestPair.second)
+        exclusionMap.getOrPut(nearestPair.second) { HashSet() }.add(nearestPair.first)
 
         if (circuits.isEmpty()) {
             circuits.add(mutableSetOf(nearestPair.first, nearestPair.second))
@@ -72,15 +73,18 @@ fun getPart2Answer(input: String): Long {
 fun getFinalPair(positions: List<Position>): Pair<Position, Position> {
     var circuit = mutableSetOf<Position>()
     var circuits = mutableListOf<Circuit>()
-    val existingPairs = mutableSetOf<Pair<Position, Position>>()
+    val pairs = mutableSetOf<Pair<Position, Position>>()
+    val exclusionMap = HashMap<Position, MutableSet<Position>>()
     var count = 0
 
     while (circuit.size < positions.size) {
         val nearestPairMs = measureTimeMillis {
-            val nearestPair = getNearestPair(positions, existingPairs)
+            val nearestPair = getNearestPair(positions, exclusionMap)
             if (nearestPair == null) break
 
-            existingPairs.add(nearestPair)
+            pairs.add(nearestPair)
+            exclusionMap.getOrPut(nearestPair.first) { HashSet() }.add(nearestPair.second)
+            exclusionMap.getOrPut(nearestPair.second) { HashSet() }.add(nearestPair.first)
 
             if (circuits.isEmpty()) {
                 circuits.add(mutableSetOf(nearestPair.first, nearestPair.second))
@@ -105,7 +109,7 @@ fun getFinalPair(positions: List<Position>): Pair<Position, Position> {
         count++
     }
 
-    return existingPairs.last()
+    return pairs.last()
 }
 
 
@@ -138,15 +142,12 @@ fun getStraightLineDistanceBetweenPositions(from: Position, to: Position): Doubl
     )
 }
 
-fun getNearestPair(positions: List<Position>, existingPairs: Set<Pair<Position, Position>>): Pair<Position, Position>? {
+fun getNearestPair(
+    positions: List<Position>,
+    exclusionMap: HashMap<Position, MutableSet<Position>> = HashMap()
+): Pair<Position, Position>? {
     var shortestDistance = Double.POSITIVE_INFINITY
     var nearestPair: Pair<Position, Position>? = null
-
-    val exclusionMap = HashMap<Position, MutableSet<Position>>()
-    for ((p1, p2) in existingPairs) {
-        exclusionMap.getOrPut(p1) { HashSet() }.add(p2)
-        exclusionMap.getOrPut(p2) { HashSet() }.add(p1)
-    }
 
     for (i in 0 until positions.size - 1) {
         val fromPosition = positions[i]

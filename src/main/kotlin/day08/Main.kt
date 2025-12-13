@@ -7,8 +7,17 @@ fun main() {
 
 }
 
-fun getAnswer(input: String, connections: Int): Long {
-    return 0
+fun getAnswer(input: String, numPairs: Int): Long {
+    val positions = input.lines().map { getPositionFromLine(it) }
+    val circuits = getCircuits(positions, numPairs)
+    var answer = 1L
+    circuits.sortedByDescending { it.size }.forEachIndexed { i, it ->
+        if (i < 3) {
+            answer *= it.size
+        }
+    }
+
+    return answer
 }
 
 data class Position(
@@ -79,5 +88,26 @@ fun getCircuits(positions: List<Position>, numPairs: Int): List<Circuit> {
         }
     }
 
-    return circuits
+    return combineCircuits(circuits)
+}
+
+fun combineCircuits(circuits: List<Circuit>): List<Circuit> {
+    if (circuits.size == 1) return circuits
+
+    val newCircuits = circuits.toMutableList()
+
+    for (outer in newCircuits) {
+        val outerPositions = outer.flatMap { listOf(it.first, it.second) }
+
+        for (inner in newCircuits) {
+            if (inner == outer) continue
+            val pairsToMove = inner.filter { pair ->
+                outerPositions.contains(pair.first) || outerPositions.contains(pair.second)
+            }
+            outer.addAll(pairsToMove)
+            inner.removeAll(pairsToMove)
+        }
+    }
+
+    return newCircuits.filter { it.isNotEmpty() }
 }

@@ -45,3 +45,14 @@ fun getRectangles(points: List<Point>): List<Rectangle> {
         }
     }
 }
+
+// Part 2
+
+fun getPart2Answer(input: String): Long {
+    val points = input.lines().map { line ->
+        line.split(",").let { Point(it[0].toInt(), it[1].toInt()) }
+    }
+    val biggestRectangle = getBiggestRectangle(points)
+    val answer = biggestRectangle.size.let { it.width.toLong() * it.height.toLong() }
+    return answer
+}

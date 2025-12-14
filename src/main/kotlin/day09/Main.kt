@@ -70,35 +70,58 @@ fun getGreenPoints(redPoints: List<Point>): Set<Point> {
 }
 
 fun getBoundingBoxes(points: List<Point>): List<Rectangle> {
-    val xSorted = points.sortedByDescending { it.x }.toMutableList()
-    val ySorted = points.sortedByDescending { it.y }.toMutableList()
+    val xSorted = points.sortedBy { it.x }.toMutableList()
+    val ySorted = points.sortedBy { it.y }.toMutableList()
     var count = 1
 
     val xPaths = mutableMapOf<Int, Int>()
     val yPaths = mutableMapOf<Int, Int>()
 
-    val minX = xSorted.last().x
-    val maxX = xSorted.first().x
+    val minX = xSorted.first().x
+    val maxX = xSorted.last().x
 
-    val minY = ySorted.last().y
-    val maxY = ySorted.first().y
+    val minY = ySorted.first().y
+    val maxY = ySorted.last().y
 
+    var xIndex = 0
     for (x in minX..maxX) {
-        val y = ySorted.find { it.x == x }!!.y
-        xPaths[x] = y
-        ySorted.remove(Point(x, y))
+        var y: Int? = null
+        for (xI in xIndex..xSorted.lastIndex) {
+            val point = xSorted[xI]
+            xIndex = xI + 1
+            if (point.x > x || xI == xSorted.lastIndex) {
+                xPaths[x] = y!!
+                break
+            }
+            y = point.y
+        }
     }
 
+    var yIndex = 0
     for (y in minY..maxY) {
-        val x = xSorted.find { it.y == y }!!.x
-        yPaths[y] = x
-        xSorted.remove(Point(x, y))
+        var x: Int? = null
+        for (yI in yIndex..ySorted.lastIndex) {
+            val point = ySorted[yI]
+            yIndex = yI + 1
+            if (point.y > y || yI == xSorted.lastIndex) {
+                yPaths[y] = x!!
+                break
+            }
+            x = point.x
+        }
     }
 
     return buildList {
-        for (point in points) {
+        for (point in xSorted) {
             println(count)
             count++
+            if (find { it.x == point.x } !== null) {
+                continue
+            }
+            if (find { it.y == point.y } !== null) {
+                continue
+            }
+
             val nextX = yPaths[point.y]
             val nextY = xPaths[point.x]
 

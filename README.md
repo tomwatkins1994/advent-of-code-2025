@@ -136,3 +136,10 @@
     * Changing the excluded pairs from a set to a `HashMap` also improved perf significantly
     * It is still pretty slow but much better, there are algorithms that improve these which I would apply if this was
       production code
+
+## Day 09
+
+* **Part 1** - One of the easiest part 1s yet
+    * Didn't bother writing any tests other than my acceptance test at this point as the method to solve this was very
+      obvious to me
+    * Expecting part 2 to be rough based on the ease of part 1

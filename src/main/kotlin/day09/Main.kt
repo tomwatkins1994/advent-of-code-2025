@@ -72,16 +72,11 @@ fun getGreenPoints(redPoints: List<Point>): Set<Point> {
 fun getBoundingBoxes(points: List<Point>): List<Rectangle> {
     val xSorted = points.sortedBy { it.x }.toMutableList()
     val ySorted = points.sortedBy { it.y }.toMutableList()
-    var count = 1
 
     val xPaths = mutableMapOf<Int, Pair<Int, Int>>()
-    val yPaths = mutableMapOf<Int, Pair<Int, Int>>()
-
-    val minX = xSorted.first().x
-    val maxX = xSorted.last().x
 
     var xIndex = 0
-    for (x in minX..maxX) {
+    for (x in xSorted.first().x..xSorted.last().x) {
         var minY = Int.MAX_VALUE
         var maxY = 0
         for (xI in xIndex..xSorted.lastIndex) {
@@ -96,10 +91,10 @@ fun getBoundingBoxes(points: List<Point>): List<Rectangle> {
         }
     }
 
-    val minY = ySorted.first().y
-    val maxY = ySorted.last().y
+    val yPaths = mutableMapOf<Int, Pair<Int, Int>>()
+
     var yIndex = 0
-    for (y in minY..maxY) {
+    for (y in ySorted.first().y..ySorted.last().y) {
         var minX = Int.MAX_VALUE
         var maxX = 0
         for (yI in yIndex..ySorted.lastIndex) {
@@ -115,36 +110,35 @@ fun getBoundingBoxes(points: List<Point>): List<Rectangle> {
     }
 
     return buildList {
-        for (point in xSorted) {
-            println(count)
-            count++
-
+        for (point in points) {
             val xValues = yPaths[point.y]!!
             val yValues = xPaths[point.x]!!
 
-            val leftTopPoint = Point(xValues.first, yValues.first)
-            val leftMinPoint = Point(xValues.first, point.y)
-            val topMinPoint = Point(point.x, yValues.first)
-            if (find {
-                    (it.x == leftTopPoint.x && it.y == leftTopPoint.y)
-                            || (it.x == leftMinPoint.x && it.y == leftMinPoint.y)
-                            || (it.x == topMinPoint.x && it.y == topMinPoint.y)
-                } != null) {
-                continue
-            }
+            val potentialLeftTopPoints = mutableSetOf(
+                Point(xValues.first, xPaths[xValues.first]!!.first),
+                Point(yPaths[yValues.first]!!.first, yValues.first),
+            )
+            for (leftTopPoint in potentialLeftTopPoints) {
+                if (find { it.x == leftTopPoint.x && it.y == leftTopPoint.y } != null) {
+                    continue
+                }
 
-            val leftBottomPoint = Point(xValues.first, yValues.second)
-            val rightTopPoint = Point(xValues.second, yValues.first)
+                val xValues2 = yPaths[leftTopPoint.y]!!
+                val yValues2 = xPaths[leftTopPoint.x]!!
 
-            add(
-                Rectangle(
-                    leftTopPoint,
-                    Dimension(
-                        rightTopPoint.x - leftTopPoint.x + 1,
-                        leftBottomPoint.y - leftTopPoint.y + 1
+                val leftBottomPoint = Point(leftTopPoint.x, yValues2.second)
+                val rightTopPoint = Point(xValues2.second, leftTopPoint.y)
+
+                add(
+                    Rectangle(
+                        leftTopPoint,
+                        Dimension(
+                            rightTopPoint.x - leftTopPoint.x + 1,
+                            leftBottomPoint.y - leftTopPoint.y + 1
+                        )
                     )
                 )
-            )
+            }
         }
     }
 }

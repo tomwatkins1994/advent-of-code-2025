@@ -148,3 +148,5 @@
     * Immediately became obvious that my `getBoundingBoxes` implementation was not going to be performant enough
     * Got it working much quicker but some complex issues when dealing with the top left corner for points that could
       have more than one top left corner
+    * Got `getBoundingBoxes` to run super quick now, and works perfectly on the example data. Answer is still wrong for
+      the input data though, no obvious issue that I can see

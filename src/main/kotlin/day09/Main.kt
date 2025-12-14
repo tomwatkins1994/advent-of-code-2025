@@ -11,39 +11,16 @@ fun main() {
     println(pt1Answer)
 }
 
+// Part 1
+
 fun getPart1Answer(input: String): Long {
     val points = input.lines().map { line ->
         line.split(",").let { Point(it[0].toInt(), it[1].toInt()) }
     }
-    val biggestRectangle = getBiggestRectangle(points)
-    val answer = biggestRectangle.size.let { it.width.toLong() * it.height.toLong() }
-    return answer
-}
-
-fun getBiggestRectangle(points: List<Point>): Rectangle {
     val rectangles = getRectangles(points)
     val biggestRectangle = rectangles.maxBy { it.width.toLong() * it.height.toLong() }
-    return biggestRectangle
-}
-
-fun getRectangles(points: List<Point>): List<Rectangle> {
-    return buildList {
-        for (firstPoint in points) {
-            val availablePoints = points.filter { it.x >= firstPoint.x && it.y >= firstPoint.y }
-            for (secondPoint in availablePoints) {
-                add(
-                    Rectangle(
-                        firstPoint,
-                        Dimension(
-                            secondPoint.x - firstPoint.x + 1,
-                            secondPoint.y - firstPoint.y + 1
-                        )
-                    )
-                )
-
-            }
-        }
-    }
+    val answer = biggestRectangle.size.let { it.width.toLong() * it.height.toLong() }
+    return answer
 }
 
 // Part 2
@@ -109,6 +86,28 @@ fun getBoundingBoxes(points: List<Point>): List<Rectangle> {
                         )
                     )
                 )
+            }
+        }
+    }
+}
+
+// Common
+
+fun getRectangles(points: List<Point>): List<Rectangle> {
+    return buildList {
+        for (firstPoint in points) {
+            val availablePoints = points.filter { it.x >= firstPoint.x && it.y >= firstPoint.y }
+            for (secondPoint in availablePoints) {
+                add(
+                    Rectangle(
+                        firstPoint,
+                        Dimension(
+                            secondPoint.x - firstPoint.x + 1,
+                            secondPoint.y - firstPoint.y + 1
+                        )
+                    )
+                )
+
             }
         }
     }

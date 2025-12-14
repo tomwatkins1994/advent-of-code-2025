@@ -143,3 +143,6 @@
     * Didn't bother writing any tests other than my acceptance test at this point as the method to solve this was very
       obvious to me
     * Expecting part 2 to be rough based on the ease of part 1
+* **Part 1**
+    * Immediately seemed likely that bounding boxes was going to be the way to go
+    * Immediately became obvious that my `getBoundingBoxes` implementation was not going to be performant enough

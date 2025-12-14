@@ -146,3 +146,5 @@
 * **Part 1**
     * Immediately seemed likely that bounding boxes was going to be the way to go
     * Immediately became obvious that my `getBoundingBoxes` implementation was not going to be performant enough
+    * Got it working much quicker but some complex issues when dealing with the top left corner for points that could
+      have more than one top left corner

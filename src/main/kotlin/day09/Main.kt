@@ -53,37 +53,63 @@ fun getPart2Answer(input: String): Long {
         line.split(",").let { Point(it[0].toInt(), it[1].toInt()) }
     }
     val greenPoints = getGreenPoints(redPoints)
-//    val biggestRectangle = getBiggestRectangle(points)
-//    val answer = biggestRectangle.size.let { it.width.toLong() * it.height.toLong() }
-    return 0L //answer
+    val redRectangles = getRectangles(redPoints)
+    val bounds = getBoundingBoxes(redPoints + greenPoints)
+    val validRectangles = redRectangles.filter { rect ->
+        bounds.find { possible -> possible.bounds.contains(rect) } != null
+    }
+    val biggestRectangle = validRectangles.maxBy { it.width.toLong() * it.height.toLong() }
+    val answer = biggestRectangle.size.let { it.width.toLong() * it.height.toLong() }
+    return answer
 }
 
-fun getGreenPoints(redPoints: List<Point>): List<Point> {
+fun getGreenPoints(redPoints: List<Point>): Set<Point> {
     val xSorted = redPoints.sortedBy { it.x }
     val ySorted = redPoints.sortedBy { it.y }
 
-    return buildList {
+    return buildSet {
         for (redPoint in redPoints) {
-            ySorted
-                .find { it.x == redPoint.x && it.y > redPoint.y }
-                .let {
-                    if (it !== null) {
-
-                        for (y in redPoint.y + 1..it.y - 1) {
-                            add(Point(redPoint.x, y))
-                        }
-                    }
-
-                }
-            xSorted
+            val nextX = xSorted
                 .find { it.x > redPoint.x && it.y == redPoint.y }
-                .let {
-                    if (it !== null) {
-                        for (x in redPoint.x + 1..it.x - 1) {
-                            add(Point(x, redPoint.y))
-                        }
-                    }
+            if (nextX !== null) {
+                for (x in redPoint.x + 1..nextX.x - 1) {
+                    add(Point(x, redPoint.y))
                 }
+            }
+
+            val nextY = ySorted
+                .find { it.x == redPoint.x && it.y > redPoint.y }
+            if (nextY !== null) {
+                for (y in redPoint.y + 1..nextY.y - 1) {
+                    add(Point(redPoint.x, y))
+                }
+            }
+        }
+    }
+}
+
+fun getBoundingBoxes(points: List<Point>): List<Rectangle> {
+    val xSorted = points.sortedByDescending { it.x }
+    val ySorted = points.sortedByDescending { it.y }
+
+    return buildList {
+        for (point in points) {
+            val nextX = xSorted
+                .find { it.x > point.x && it.y == point.y }
+            val nextY = ySorted
+                .find { it.x == point.x && it.y > point.y }
+
+            if (nextX !== null && nextY !== null) {
+                add(
+                    Rectangle(
+                        point,
+                        Dimension(
+                            nextX.x - point.x + 1,
+                            nextY.y - point.y + 1
+                        )
+                    )
+                )
+            }
         }
     }
 }

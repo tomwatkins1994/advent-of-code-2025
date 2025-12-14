@@ -29,7 +29,7 @@ fun getBiggestRectangle(points: List<Point>): Rectangle {
 fun getRectangles(points: List<Point>): List<Rectangle> {
     return buildList {
         for (firstPoint in points) {
-            val availablePoints = points.filter { it.x > firstPoint.x && it.y > firstPoint.y }
+            val availablePoints = points.filter { it.x >= firstPoint.x && it.y >= firstPoint.y }
             for (secondPoint in availablePoints) {
                 add(
                     Rectangle(

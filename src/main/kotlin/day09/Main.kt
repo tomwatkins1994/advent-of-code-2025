@@ -7,8 +7,12 @@ import java.io.File
 
 fun main() {
     val input = File("src/main/kotlin/day09/input.txt").readText()
+
     val pt1Answer = getPart1Answer(input)
-    println(pt1Answer)
+    println("Part 1: $pt1Answer")
+
+    val pt2Answer = getPart2Answer(input)
+    println("Part 2: $pt2Answer")
 }
 
 // Part 1

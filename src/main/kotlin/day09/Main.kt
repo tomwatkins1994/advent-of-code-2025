@@ -11,18 +11,18 @@ fun main() {
     println(pt1Answer)
 }
 
-fun getPart1Answer(input: String): Int {
+fun getPart1Answer(input: String): Long {
     val points = input.lines().map { line ->
         line.split(",").let { Point(it[0].toInt(), it[1].toInt()) }
     }
     val biggestRectangle = getBiggestRectangle(points)
-    val answer = biggestRectangle.size.let { it.width * it.height }
+    val answer = biggestRectangle.size.let { it.width.toLong() * it.height.toLong() }
     return answer
 }
 
 fun getBiggestRectangle(points: List<Point>): Rectangle {
     val rectangles = getRectangles(points)
-    val biggestRectangle = rectangles.maxBy { it.width * it.height }
+    val biggestRectangle = rectangles.maxBy { it.width.toLong() * it.height.toLong() }
     return biggestRectangle
 }
 

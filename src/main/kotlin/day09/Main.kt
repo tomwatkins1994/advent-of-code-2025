@@ -72,29 +72,43 @@ fun getGreenPoints(redPoints: List<Point>): Set<Point> {
 fun getBoundingBoxes(points: List<Point>): List<Rectangle> {
     val xSorted = points.sortedByDescending { it.x }.toMutableList()
     val ySorted = points.sortedByDescending { it.y }.toMutableList()
+    var count = 1
+
+    val xPaths = mutableMapOf<Int, Int>()
+    val yPaths = mutableMapOf<Int, Int>()
+
+    val minX = xSorted.last().x
+    val maxX = xSorted.first().x
+
+    val minY = ySorted.last().y
+    val maxY = ySorted.first().y
+
+    for (x in minX..maxX) {
+        val y = ySorted.find { it.x == x }!!.y
+        xPaths[x] = y
+        ySorted.remove(Point(x, y))
+    }
+
+    for (y in minY..maxY) {
+        val x = xSorted.find { it.y == y }!!.x
+        yPaths[y] = x
+        xSorted.remove(Point(x, y))
+    }
 
     return buildList {
         for (point in points) {
-            val nextX = xSorted
-                .find { it.x > point.x && it.y == point.y }
-            val nextY = ySorted
-                .find { it.x == point.x && it.y > point.y }
+            println(count)
+            count++
+            val nextX = yPaths[point.y]
+            val nextY = xPaths[point.x]
 
             if (nextX !== null && nextY !== null) {
-                for (x in point.x..nextX.x) {
-                    xSorted.remove(Point(x, point.y))
-                    ySorted.remove(Point(x, point.y))
-                }
-                for (y in point.y + 1..nextY.y - 1) {
-                    xSorted.remove(Point(point.x, y))
-                    ySorted.remove(Point(point.x, y))
-                }
                 add(
                     Rectangle(
                         point,
                         Dimension(
-                            nextX.x - point.x + 1,
-                            nextY.y - point.y + 1
+                            nextX - point.x + 1,
+                            nextY - point.y + 1
                         )
                     )
                 )

@@ -38,7 +38,7 @@ class MainTest {
     }
 
     @Test
-    fun `get all green points for example`() {
+    fun `get all green border points for example`() {
         val input = """
             7,1
             11,1
@@ -52,7 +52,7 @@ class MainTest {
         val redPoints = input.lines().map { line ->
             line.split(",").let { Point(it[0].toInt(), it[1].toInt()) }
         }
-        val greenPoints = getGreenPoints(redPoints).sortedBy { it.y }
+        val greenPoints = getGreenBorderPoints(redPoints).sortedBy { it.y }
         greenPoints.size shouldBe 22
     }
 }

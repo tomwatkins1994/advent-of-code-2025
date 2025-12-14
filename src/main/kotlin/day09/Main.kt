@@ -33,7 +33,7 @@ fun getPart2Answer(input: String): Long {
     val redPoints = input.lines().map { line ->
         line.split(",").let { Point(it[0].toInt(), it[1].toInt()) }
     }
-    val greenPoints = getGreenPoints(redPoints)
+    val greenPoints = getGreenBorderPoints(redPoints)
     val redRectangles = getRectangles(redPoints)
     val bounds = getBoundingBoxes(redPoints + greenPoints)
     val validRectangles = redRectangles.filter { rect ->
@@ -44,7 +44,20 @@ fun getPart2Answer(input: String): Long {
     return answer
 }
 
-fun getGreenPoints(redPoints: List<Point>): Set<Point> {
+//fun getGreenPoints(borderPoints: List<Point>): List<Point> {
+//    val xSorted = borderPoints.sortedBy { it.x }.toMutableList()
+//    val ySorted = borderPoints.sortedBy { it.y }.toMutableList()
+//
+//    for (x in xSorted.first().x..xSorted.last().x) {
+//
+//    }
+//
+//    val yMin = ySorted.minBy { it.y }
+//    val yMax = ySorted.maxBy { it.y }
+//
+//}
+
+fun getGreenBorderPoints(redPoints: List<Point>): Set<Point> {
     val xSorted = redPoints.sortedBy { it.x }
     val ySorted = redPoints.sortedBy { it.y }
 
@@ -73,61 +86,91 @@ fun getBoundingBoxes(points: List<Point>): List<Rectangle> {
     val xSorted = points.sortedBy { it.x }.toMutableList()
     val ySorted = points.sortedBy { it.y }.toMutableList()
 
-    val xPaths = mutableMapOf<Int, Pair<Int, Int>>()
-
+    val xPaths = mutableMapOf<Int, MutableList<Int>>()
+    val xPaths2 = mutableMapOf<Int, MutableList<Int>>()
     var xIndex = 0
     for (x in xSorted.first().x..xSorted.last().x) {
-        var minY = Int.MAX_VALUE
-        var maxY = 0
         for (xI in xIndex..xSorted.lastIndex) {
             val point = xSorted[xI]
             xIndex = xI
-            if (point.x > x || xI == xSorted.lastIndex) {
-                xPaths[x] = minY to maxY
+            if (point.x == x) {
+                xPaths.getOrPut(x) { mutableListOf() }.add(point.y)
+            } else {
                 break
             }
-            if (point.y < minY) minY = point.y
-            if (point.y > maxY) maxY = point.y
+        }
+        var prev = -1
+        for ((xI, xVal) in xPaths[x]!!.sorted().withIndex()) {
+            if (xVal - prev > 1 || xI == xPaths[x]!!.size - 1) {
+                xPaths2.getOrPut(x) { mutableListOf() }.add(xVal)
+            }
+            prev = xVal
+        }
+        if (xPaths2[x]!!.size > 1 && xPaths2[x]!!.size % 2 > 0) {
+            xPaths2[x].let { it?.remove(it[it.size - 2]) }
         }
     }
 
-    val yPaths = mutableMapOf<Int, Pair<Int, Int>>()
-
+    val yPaths = mutableMapOf<Int, MutableList<Int>>()
+    val yPaths2 = mutableMapOf<Int, MutableList<Int>>()
     var yIndex = 0
     for (y in ySorted.first().y..ySorted.last().y) {
-        var minX = Int.MAX_VALUE
-        var maxX = 0
         for (yI in yIndex..ySorted.lastIndex) {
             val point = ySorted[yI]
             yIndex = yI
-            if (point.y > y || yI == ySorted.lastIndex) {
-                yPaths[y] = minX to maxX
+            if (point.y == y) {
+                yPaths.getOrPut(y) { mutableListOf() }.add(point.x)
+            } else {
                 break
             }
-            if (point.x < minX) minX = point.x
-            if (point.x > maxX) maxX = point.x
+        }
+        var prev = -1
+        for ((yI, yVal) in yPaths[y]!!.sorted().withIndex()) {
+            if (yVal - prev > 1 || yI == yPaths[y]!!.size - 1) {
+                yPaths2.getOrPut(y) { mutableListOf() }.add(yVal)
+            }
+            prev = yVal
+        }
+        if (yPaths2[y]!!.size > 1 && yPaths2[y]!!.size % 2 > 0) {
+            yPaths2[y].let { it?.remove(it[it.size - 2]) }
         }
     }
 
     return buildList {
-        for (point in points) {
-            val xValues = yPaths[point.y]!!
-            val yValues = xPaths[point.x]!!
+        for (point in xSorted) {
+            val xValues = yPaths2[point.y]!!
+            val yValues = xPaths2[point.x]!!
 
-            val potentialLeftTopPoints = mutableSetOf(
-                Point(xValues.first, xPaths[xValues.first]!!.first),
-                Point(yPaths[yValues.first]!!.first, yValues.first),
+            val xValue = xValues.filter { it < point.x }.takeIf { it.isNotEmpty() }?.max() ?: point.x
+            val yValue = yValues.filter { it < point.y }.takeIf { it.isNotEmpty() }?.max() ?: point.y
+            val potentialLeftTopPoints = mutableSetOf<Point>(
+                Point(
+                    xValue,
+                    xPaths2[xValue]!!.filter { it < point.y }.takeIf { it.isNotEmpty() }?.max() ?: point.y,
+                ),
+                Point(
+                    yPaths2[yValue]!!.filter { it < point.x }.takeIf { it.isNotEmpty() }?.max() ?: point.x,
+                    yValue
+                ),
             )
+
             for (leftTopPoint in potentialLeftTopPoints) {
                 if (find { it.x == leftTopPoint.x && it.y == leftTopPoint.y } != null) {
                     continue
                 }
 
-                val xValues2 = yPaths[leftTopPoint.y]!!
-                val yValues2 = xPaths[leftTopPoint.x]!!
+                val xValues2 = yPaths2[leftTopPoint.y]!!
+                val yValues2 = xPaths2[leftTopPoint.x]!!
 
-                val leftBottomPoint = Point(leftTopPoint.x, yValues2.second)
-                val rightTopPoint = Point(xValues2.second, leftTopPoint.y)
+                val leftBottomPoint = Point(
+                    leftTopPoint.x,
+                    yValues2.filter { it > leftTopPoint.y }.takeIf { it.isNotEmpty() }?.min() ?: leftTopPoint.y
+                )
+                val rightTopPoint =
+                    Point(
+                        xValues2.filter { it > leftTopPoint.x }.takeIf { it.isNotEmpty() }?.min() ?: leftTopPoint.x,
+                        leftTopPoint.y
+                    )
 
                 add(
                     Rectangle(

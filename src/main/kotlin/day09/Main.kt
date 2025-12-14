@@ -12,14 +12,36 @@ fun main() {
 }
 
 fun getPart1Answer(input: String): Int {
-    val biggestRectangle = getBiggestRectangle(input)
+    val points = input.lines().map { line ->
+        line.split(",").let { Point(it[0].toInt(), it[1].toInt()) }
+    }
+    val biggestRectangle = getBiggestRectangle(points)
     val answer = biggestRectangle.size.let { it.width * it.height }
     return answer
 }
 
-fun getBiggestRectangle(input: String): Rectangle {
-    val rectangle = Rectangle(Point(0, 0), Dimension(5, 5))
-    return rectangle
+fun getBiggestRectangle(points: List<Point>): Rectangle {
+    val rectangles = getRectangles(points)
+    val biggestRectangle = rectangles.maxBy { it.width * it.height }
+    return biggestRectangle
 }
 
-//fun getRectangles(points: List<Point>): List<Rectangle> {}
+fun getRectangles(points: List<Point>): List<Rectangle> {
+    return buildList {
+        for (firstPoint in points) {
+            val availablePoints = points.filter { it.x > firstPoint.x && it.y > firstPoint.y }
+            for (secondPoint in availablePoints) {
+                add(
+                    Rectangle(
+                        firstPoint,
+                        Dimension(
+                            secondPoint.x - firstPoint.x + 1,
+                            secondPoint.y - firstPoint.y + 1
+                        )
+                    )
+                )
+
+            }
+        }
+    }
+}

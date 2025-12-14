@@ -4,7 +4,6 @@ import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
 class MainTest {
-
     @Test
     fun `pt 1 acceptance test based on known input and output`() {
         val input = """

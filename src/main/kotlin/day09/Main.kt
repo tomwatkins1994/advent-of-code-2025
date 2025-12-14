@@ -202,7 +202,6 @@ fun getRectangles(points: List<Point>): List<Rectangle> {
                         )
                     )
                 )
-
             }
         }
     }

@@ -70,8 +70,8 @@ fun getGreenPoints(redPoints: List<Point>): Set<Point> {
 }
 
 fun getBoundingBoxes(points: List<Point>): List<Rectangle> {
-    val xSorted = points.sortedByDescending { it.x }
-    val ySorted = points.sortedByDescending { it.y }
+    val xSorted = points.sortedByDescending { it.x }.toMutableList()
+    val ySorted = points.sortedByDescending { it.y }.toMutableList()
 
     return buildList {
         for (point in points) {
@@ -81,6 +81,14 @@ fun getBoundingBoxes(points: List<Point>): List<Rectangle> {
                 .find { it.x == point.x && it.y > point.y }
 
             if (nextX !== null && nextY !== null) {
+                for (x in point.x..nextX.x) {
+                    xSorted.remove(Point(x, point.y))
+                    ySorted.remove(Point(x, point.y))
+                }
+                for (y in point.y + 1..nextY.y - 1) {
+                    xSorted.remove(Point(point.x, y))
+                    ySorted.remove(Point(point.x, y))
+                }
                 add(
                     Rectangle(
                         point,

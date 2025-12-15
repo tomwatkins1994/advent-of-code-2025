@@ -104,13 +104,27 @@ fun getRectanglesInArea(redPoints: List<Point>, greenPoints: Set<Point>): Set<Re
         }
     }
 
+    val greenPointsToAdd = mutableListOf<Point>()
+
     val redNodes = buildMap {
         redPoints.forEach { point ->
             val leftPoint = if (greenPoints.contains(Point(point.x - 1, point.y))) {
                 val nextX = yPaths[point.y]
                     ?.filter { it < point.x }
                     ?.maxOrNull()
-                if (nextX !== null) Point(nextX, point.y) else null
+                if (nextX !== null) {
+                    Point(nextX, point.y)
+                } else {
+                    val nextGreenPoint = greenPoints
+                        .filter { it.x < point.x && it.y == point.y }
+                        .maxByOrNull { it.x }
+                    if (nextGreenPoint !== null) {
+                        greenPointsToAdd.add(nextGreenPoint)
+                        nextGreenPoint
+                    } else {
+                        null
+                    }
+                }
             } else {
                 null
             }
@@ -120,7 +134,15 @@ fun getRectanglesInArea(redPoints: List<Point>, greenPoints: Set<Point>): Set<Re
                     ?.minOrNull()
                 if (nextX !== null) Point(nextX, point.y) else null
             } else {
-                null
+                val nextGreenPoint = greenPoints
+                    .filter { it.x > point.x && it.y == point.y }
+                    .minByOrNull { it.x }
+                if (nextGreenPoint !== null) {
+                    greenPointsToAdd.add(nextGreenPoint)
+                    nextGreenPoint
+                } else {
+                    null
+                }
             }
             val topPoint = if (greenPoints.contains(Point(point.x, point.y - 1))) {
                 val nextY = xPaths[point.x]
@@ -128,7 +150,15 @@ fun getRectanglesInArea(redPoints: List<Point>, greenPoints: Set<Point>): Set<Re
                     ?.maxOrNull()
                 if (nextY !== null) Point(point.x, nextY) else null
             } else {
-                null
+                val nextGreenPoint = greenPoints
+                    .filter { it.x == point.x && it.y < point.y }
+                    .maxByOrNull { it.y }
+                if (nextGreenPoint !== null) {
+                    greenPointsToAdd.add(nextGreenPoint)
+                    nextGreenPoint
+                } else {
+                    null
+                }
             }
             val bottomPoint = if (greenPoints.contains(Point(point.x, point.y + 1))) {
                 val nextY = xPaths[point.x]
@@ -136,7 +166,15 @@ fun getRectanglesInArea(redPoints: List<Point>, greenPoints: Set<Point>): Set<Re
                     ?.minOrNull()
                 if (nextY !== null) Point(point.x, nextY) else null
             } else {
-                null
+                val nextGreenPoint = greenPoints
+                    .filter { it.x == point.x && it.y > point.y }
+                    .minByOrNull { it.y }
+                if (nextGreenPoint !== null) {
+                    greenPointsToAdd.add(nextGreenPoint)
+                    nextGreenPoint
+                } else {
+                    null
+                }
             }
 
             set(

@@ -60,7 +60,7 @@ fun getPart2Answer(input: String): Long {
             val b = points[j]
             val rect = minMax(a, b)
             val area = rect.area()
-            if (!checkInvalid(rect, points) && area > maxArea) {
+            if (!checkForCollision(rect, points) && area > maxArea) {
                 maxArea = area
             }
         }
@@ -89,10 +89,10 @@ fun minMax(a: Point, b: Point): Rect {
     )
 }
 
-fun checkInvalid(rect: Rect, points: List<Point>): Boolean {
+fun checkForCollision(rect: Rect, points: List<Point>): Boolean {
     for (i in 0 until points.size) {
         val compareToRect = minMax(points[i], points[(i + 1) % points.size])
-        if (checkForCollision(rect, compareToRect)) {
+        if (rectanglesCollide(rect, compareToRect)) {
             continue
         }
         return true
@@ -101,6 +101,6 @@ fun checkInvalid(rect: Rect, points: List<Point>): Boolean {
     return false
 }
 
-fun checkForCollision(a: Rect, b: Rect): Boolean {
+fun rectanglesCollide(a: Rect, b: Rect): Boolean {
     return b.maxY < a.minY + 1 || b.minY > a.maxY - 1 || b.maxX < a.minX + 1 || b.minX > a.maxX - 1
 }

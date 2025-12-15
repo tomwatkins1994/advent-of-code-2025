@@ -136,3 +136,22 @@
     * Changing the excluded pairs from a set to a `HashMap` also improved perf significantly
     * It is still pretty slow but much better, there are algorithms that improve these which I would apply if this was
       production code
+
+## Day 09
+
+* **Part 1** - One of the easiest part 1s yet
+    * Didn't bother writing any tests other than my acceptance test at this point as the method to solve this was very
+      obvious to me
+    * Expecting part 2 to be rough based on the ease of part 1
+* **Part 1**
+    * Immediately seemed likely that bounding boxes was going to be the way to go
+    * Immediately became obvious that my `getBoundingBoxes` implementation was not going to be performant enough
+    * Got it working much quicker but some complex issues when dealing with the top left corner for points that could
+      have more than one top left corner
+    * Got `getBoundingBoxes` to run super quick now, and works perfectly on the example data. Answer is still wrong for
+      the input data though, no obvious issue that I can see
+    * Thought I figured out the issue - tests are still passing but answer is still wrong (although different from
+      before)
+    * In the end I wasn't far off with my solution but every time I found an edge case I made the code more and more of
+      a mess, until it was quite clear I had gone pretty far astray
+    * Looked up some ways to do this to save my sanity and implemented a neat solution which worked

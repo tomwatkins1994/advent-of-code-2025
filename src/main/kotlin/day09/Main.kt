@@ -60,7 +60,7 @@ fun getPart2Answer(input: String): Long {
             val b = points[j]
             val rect = minMax(a, b)
             val area = rect.area()
-            if (!checkForCollision(rect, points) && area > maxArea) {
+            if (area > maxArea && !checkForCollision(rect, points)) {
                 maxArea = area
             }
         }

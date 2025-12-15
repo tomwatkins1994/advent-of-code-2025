@@ -89,14 +89,18 @@ fun minMax(a: Point, b: Point): Rect {
     )
 }
 
-fun checkInvalid(r: Rect, points: List<Point>): Boolean {
+fun checkInvalid(rect: Rect, points: List<Point>): Boolean {
     for (i in 0 until points.size) {
-        val (minX, minY, maxX, maxY) = minMax(points[i], points[(i + 1) % points.size])
-        if (maxY < r.minY + 1 || minY > r.maxY - 1 || maxX < r.minX + 1 || minX > r.maxX - 1) {
+        val compareToRect = minMax(points[i], points[(i + 1) % points.size])
+        if (checkForCollision(rect, compareToRect)) {
             continue
         }
         return true
     }
 
     return false
+}
+
+fun checkForCollision(a: Rect, b: Rect): Boolean {
+    return b.maxY < a.minY + 1 || b.minY > a.maxY - 1 || b.maxX < a.minX + 1 || b.minX > a.maxX - 1
 }

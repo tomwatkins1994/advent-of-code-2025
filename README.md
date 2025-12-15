@@ -150,5 +150,8 @@
       have more than one top left corner
     * Got `getBoundingBoxes` to run super quick now, and works perfectly on the example data. Answer is still wrong for
       the input data though, no obvious issue that I can see
-    * Thought I figured out the issue - tests are still passing but answer is still wrong (although different than
+    * Thought I figured out the issue - tests are still passing but answer is still wrong (although different from
       before)
+    * In the end I wasn't far off with my solution but every time I found an edge case I made the code more and more of
+      a mess, until it was quite clear I had gone pretty far astray
+    * Looked up some ways to do this to save my sanity and implemented a neat solution which worked

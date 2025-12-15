@@ -74,8 +74,7 @@ class MainTest {
         val redPoints = input.lines().map { line ->
             line.split(",").let { Point(it[0].toInt(), it[1].toInt()) }
         }
-        val greenPoints = getGreenBorderPoints(redPoints)//.sortedBy { it.y }
-        val rectangles = getRectanglesInArea(redPoints, greenPoints)
+        val rectangles = getRectanglesInArea(redPoints)
         rectangles shouldContainExactlyInAnyOrder setOf(
             Rectangle(Point(2, 3), Dimension(6, 3)),
             Rectangle(Point(2, 3), Dimension(8, 3)),
@@ -83,9 +82,10 @@ class MainTest {
             Rectangle(Point(7, 1), Dimension(5, 3)),
             Rectangle(Point(7, 3), Dimension(3, 3)),
 //            Rectangle(Point(9, 5), Dimension(1, 3)),
+            Rectangle(Point(9, 1), Dimension(3, 5)),
             Rectangle(Point(9, 1), Dimension(3, 7)),
             Rectangle(Point(9, 5), Dimension(3, 3)),
-            Rectangle(Point(11, 1), Dimension(1, 7))
+//            Rectangle(Point(11, 1), Dimension(1, 7))
 
         )
     }

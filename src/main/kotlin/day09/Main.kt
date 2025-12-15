@@ -33,8 +33,7 @@ fun getPart2Answer(input: String): Long {
     val redPoints = input.lines().map { line ->
         line.split(",").let { Point(it[0].toInt(), it[1].toInt()) }
     }
-    val greenPoints = getGreenBorderPoints(redPoints)
-    val rectangles = getRectanglesInArea(redPoints, greenPoints)
+    val rectangles = getRectanglesInArea(redPoints)
     val biggestRectangle = rectangles.maxBy { it.width.toLong() * it.height.toLong() }
     val answer = biggestRectangle.size.let { it.width.toLong() * it.height.toLong() }
     return answer
@@ -72,7 +71,195 @@ data class Node(
     val bottomPoint: Point?
 )
 
-fun getRectanglesInArea(redPoints: List<Point>, greenPoints: Set<Point>): Set<Rectangle> {
+fun getRectanglesInArea(redPoints: List<Point>): Set<Rectangle> {
+    val greenBorderPoints = getGreenBorderPoints(redPoints)
+    val allPoints = getAllPoints(redPoints + greenBorderPoints)
+    val (redNodes, nodes) = getNodes(redPoints, greenBorderPoints)
+
+    return buildSet {
+        for (redNode in redNodes) {
+            // Look for an opposite corner
+            val (leftPoint, rightPoint, topPoint, bottomPoint) = redNode.value
+            if (leftPoint != null) {
+                val leftNode = nodes[leftPoint]!!
+                if (leftNode.bottomPoint != null) {
+                    add(
+                        Rectangle(
+                            leftPoint,
+                            Dimension(
+                                redNode.key.x - leftPoint.x + 1,
+                                leftNode.bottomPoint.y - leftPoint.y + 1
+                            )
+                        )
+                    )
+                }
+                if (leftNode.topPoint != null) {
+                    add(
+                        Rectangle(
+                            leftNode.topPoint,
+                            Dimension(
+                                redNode.key.x - leftPoint.x + 1,
+                                leftPoint.y - leftNode.topPoint.y + 1
+                            )
+                        )
+                    )
+                }
+            }
+            if (rightPoint != null) {
+                val rightNode = nodes[rightPoint]!!
+                if (rightNode.bottomPoint != null) {
+                    val bottomLeftPoint = Point(
+                        redNode.key.x,
+                        redNode.key.y + (rightNode.bottomPoint.y - rightPoint.y)
+                    )
+                    if (nodes[bottomLeftPoint] != null || allPoints.contains(bottomLeftPoint)) {
+                        add(
+                            Rectangle(
+                                redNode.key,
+                                Dimension(
+                                    rightPoint.x - redNode.key.x + 1,
+                                    rightNode.bottomPoint.y - rightPoint.y + 1
+                                )
+                            )
+                        )
+                    }
+                }
+                if (rightNode.topPoint != null) {
+                    val topLeftPoint = Point(
+                        redNode.key.x,
+                        redNode.key.y - (rightPoint.y - rightNode.topPoint.y)
+                    )
+                    if (nodes[topLeftPoint] != null || allPoints.contains(topLeftPoint)) {
+                        add(
+                            Rectangle(
+                                topLeftPoint,
+                                Dimension(
+                                    rightPoint.x - redNode.key.x + 1,
+                                    rightPoint.y - rightNode.topPoint.y + 1
+                                )
+                            )
+                        )
+                    }
+                }
+            }
+            if (topPoint != null) {
+                val topNode = nodes[topPoint]!!
+                if (topNode.leftPoint != null) {
+                    val bottomLeftPoint = Point(
+                        redNode.key.x - (redNode.key.x - topNode.leftPoint.x),
+                        redNode.key.y
+                    )
+                    if (nodes[bottomLeftPoint] != null || allPoints.contains(bottomLeftPoint)) {
+                        add(
+                            Rectangle(
+                                topNode.leftPoint,
+                                Dimension(
+                                    redNode.key.x - topNode.leftPoint.x + 1,
+                                    redNode.key.y - topPoint.y + 1
+                                )
+                            )
+                        )
+                    }
+                }
+                if (topNode.rightPoint != null) {
+                    val bottomRightPoint = Point(
+                        redNode.key.x + (topNode.rightPoint.x - redNode.key.x),
+                        redNode.key.y
+                    )
+                    if (nodes[bottomRightPoint] != null || allPoints.contains(bottomRightPoint)) {
+                        add(
+                            Rectangle(
+                                topPoint,
+                                Dimension(
+                                    topNode.rightPoint.x - redNode.key.x + 1,
+                                    redNode.key.y - topPoint.y + 1
+                                )
+                            )
+                        )
+                    }
+                }
+            }
+            if (bottomPoint != null) {
+                val bottomNode = nodes[bottomPoint]!!
+                if (bottomNode.leftPoint != null) {
+                    val topLeftPoint = Point(
+                        redNode.key.x - (redNode.key.x - bottomNode.leftPoint.x),
+                        redNode.key.y
+                    )
+                    if (nodes[topLeftPoint] != null || allPoints.contains(topLeftPoint)) {
+                        add(
+                            Rectangle(
+                                topLeftPoint,
+                                Dimension(
+                                    redNode.key.x - bottomNode.leftPoint.x + 1,
+                                    bottomPoint.y - redNode.key.y + 1
+                                )
+                            )
+                        )
+                    }
+                }
+                if (bottomNode.rightPoint != null) {
+                    val topRightPoint = Point(
+                        redNode.key.x + (bottomNode.rightPoint.x - redNode.key.x),
+                        redNode.key.y
+                    )
+                    if (nodes[topRightPoint] != null || allPoints.contains(topRightPoint)) {
+                        add(
+                            Rectangle(
+                                redNode.key,
+                                Dimension(
+                                    bottomNode.rightPoint.x - redNode.key.x + 1,
+                                    bottomPoint.y - redNode.key.y + 1
+                                )
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+fun getAllPoints(points: List<Point>): Set<Point> {
+    val xSorted = points.sortedBy { it.x }.toMutableList()
+    val xPaths = mutableMapOf<Int, MutableList<Int>>()
+    var xIndex = 0
+    for (x in xSorted.first().x..xSorted.last().x) {
+        for (xI in xIndex..xSorted.lastIndex) {
+            val point = xSorted[xI]
+            xIndex = xI
+            if (point.x == x) {
+                xPaths.getOrPut(x) { mutableListOf() }.add(point.y)
+            } else {
+                break
+            }
+        }
+    }
+
+    return buildSet {
+        for (path in xPaths) {
+            var prev = 0
+            var shouldAddDiff = false
+            for (y in path.value.sorted()) {
+                add(Point(path.key, y))
+                if (shouldAddDiff) {
+                    for (y2 in prev + 1..y) {
+                        add(Point(path.key, y2))
+                    }
+                }
+                prev = y
+                shouldAddDiff = !shouldAddDiff
+            }
+        }
+    }
+}
+
+data class Nodes(
+    val red: Map<Point, Node>,
+    val all: Map<Point, Node>,
+)
+
+fun getNodes(redPoints: List<Point>, greenBorderPoints: Set<Point>): Nodes {
     val xSorted = redPoints.sortedBy { it.x }.toMutableList()
     val ySorted = redPoints.sortedBy { it.y }.toMutableList()
 
@@ -108,33 +295,37 @@ fun getRectanglesInArea(redPoints: List<Point>, greenPoints: Set<Point>): Set<Re
 
     val redNodes = buildMap {
         redPoints.forEach { point ->
-            val leftPoint = if (greenPoints.contains(Point(point.x - 1, point.y))) {
+            val leftPoint = if (greenBorderPoints.contains(Point(point.x - 1, point.y))) {
                 val nextX = yPaths[point.y]
                     ?.filter { it < point.x }
                     ?.maxOrNull()
                 if (nextX !== null) {
                     Point(nextX, point.y)
                 } else {
-                    val nextGreenPoint = greenPoints
-                        .filter { it.x < point.x && it.y == point.y }
-                        .maxByOrNull { it.x }
-                    if (nextGreenPoint !== null) {
-                        greenPointsToAdd.add(nextGreenPoint)
-                        nextGreenPoint
-                    } else {
-                        null
-                    }
+                    null
                 }
             } else {
-                null
+                val nextGreenPoint = greenBorderPoints
+                    .filter { it.x < point.x && it.y == point.y }
+                    .maxByOrNull { it.x }
+                if (nextGreenPoint !== null) {
+                    greenPointsToAdd.add(nextGreenPoint)
+                    nextGreenPoint
+                } else {
+                    null
+                }
             }
-            val rightPoint = if (greenPoints.contains(Point(point.x + 1, point.y))) {
+            val rightPoint = if (greenBorderPoints.contains(Point(point.x + 1, point.y))) {
                 val nextX = yPaths[point.y]
                     ?.filter { it > point.x }
                     ?.minOrNull()
-                if (nextX !== null) Point(nextX, point.y) else null
+                if (nextX !== null) {
+                    Point(nextX, point.y)
+                } else {
+                    null
+                }
             } else {
-                val nextGreenPoint = greenPoints
+                val nextGreenPoint = greenBorderPoints
                     .filter { it.x > point.x && it.y == point.y }
                     .minByOrNull { it.x }
                 if (nextGreenPoint !== null) {
@@ -144,13 +335,17 @@ fun getRectanglesInArea(redPoints: List<Point>, greenPoints: Set<Point>): Set<Re
                     null
                 }
             }
-            val topPoint = if (greenPoints.contains(Point(point.x, point.y - 1))) {
+            val topPoint = if (greenBorderPoints.contains(Point(point.x, point.y - 1))) {
                 val nextY = xPaths[point.x]
                     ?.filter { it < point.y }
                     ?.maxOrNull()
-                if (nextY !== null) Point(point.x, nextY) else null
+                if (nextY !== null) {
+                    Point(point.x, nextY)
+                } else {
+                    null
+                }
             } else {
-                val nextGreenPoint = greenPoints
+                val nextGreenPoint = greenBorderPoints
                     .filter { it.x == point.x && it.y < point.y }
                     .maxByOrNull { it.y }
                 if (nextGreenPoint !== null) {
@@ -160,13 +355,17 @@ fun getRectanglesInArea(redPoints: List<Point>, greenPoints: Set<Point>): Set<Re
                     null
                 }
             }
-            val bottomPoint = if (greenPoints.contains(Point(point.x, point.y + 1))) {
+            val bottomPoint = if (greenBorderPoints.contains(Point(point.x, point.y + 1))) {
                 val nextY = xPaths[point.x]
                     ?.filter { it > point.y }
                     ?.minOrNull()
-                if (nextY !== null) Point(point.x, nextY) else null
+                if (nextY !== null) {
+                    Point(point.x, nextY)
+                } else {
+                    null
+                }
             } else {
-                val nextGreenPoint = greenPoints
+                val nextGreenPoint = greenBorderPoints
                     .filter { it.x == point.x && it.y > point.y }
                     .minByOrNull { it.y }
                 if (nextGreenPoint !== null) {
@@ -189,148 +388,57 @@ fun getRectanglesInArea(redPoints: List<Point>, greenPoints: Set<Point>): Set<Re
         }
     }
 
-    return buildSet {
-        for (redNode in redNodes) {
-            // Look for an opposite corner
-            val (leftPoint, rightPoint, topPoint, bottomPoint) = redNode.value
-            if (leftPoint != null) {
-                val leftNode = redNodes[leftPoint]!!
-                if (leftNode.bottomPoint != null) {
-                    add(
-                        Rectangle(
-                            leftPoint,
-                            Dimension(
-                                redNode.key.x - leftPoint.x + 1,
-                                leftNode.bottomPoint.y - leftPoint.y + 1
-                            )
-                        )
-                    )
-                }
-                if (leftNode.topPoint != null) {
-                    add(
-                        Rectangle(
-                            leftNode.topPoint,
-                            Dimension(
-                                redNode.key.x - leftPoint.x + 1,
-                                leftPoint.y - leftNode.topPoint.y + 1
-                            )
-                        )
-                    )
-                }
+    val greenNodes = buildMap {
+        greenPointsToAdd.forEach { point ->
+            val leftPoint = if (greenBorderPoints.contains(Point(point.x - 1, point.y))) {
+                val nextX = yPaths[point.y]
+                    ?.filter { it < point.x }
+                    ?.maxOrNull()
+                if (nextX !== null) Point(nextX, point.y) else null
+            } else {
+                null
             }
-            if (rightPoint != null) {
-                val rightNode = redNodes[rightPoint]!!
-                if (rightNode.bottomPoint != null) {
-                    val bottomLeftPoint = Point(
-                        redNode.key.x,
-                        redNode.key.y + (rightNode.bottomPoint.y - rightPoint.y)
-                    )
-                    if (redNodes[bottomLeftPoint] != null || greenPoints.contains(bottomLeftPoint)) {
-                        add(
-                            Rectangle(
-                                redNode.key,
-                                Dimension(
-                                    rightPoint.x - redNode.key.x + 1,
-                                    rightNode.bottomPoint.y - rightPoint.y + 1
-                                )
-                            )
-                        )
-                    }
-                }
-                if (rightNode.topPoint != null) {
-                    val topLeftPoint = Point(
-                        redNode.key.x,
-                        redNode.key.y - (rightPoint.y - rightNode.topPoint.y)
-                    )
-                    if (redNodes[topLeftPoint] != null || greenPoints.contains(topLeftPoint)) {
-                        add(
-                            Rectangle(
-                                topLeftPoint,
-                                Dimension(
-                                    rightPoint.x - redNode.key.x + 1,
-                                    rightPoint.y - rightNode.topPoint.y + 1
-                                )
-                            )
-                        )
-                    }
-                }
+            val rightPoint = if (greenBorderPoints.contains(Point(point.x + 1, point.y))) {
+                val nextX = yPaths[point.y]
+                    ?.filter { it > point.x }
+                    ?.minOrNull()
+                if (nextX !== null) Point(nextX, point.y) else null
+            } else {
+                null
             }
-            if (topPoint != null) {
-                val topNode = redNodes[topPoint]!!
-                if (topNode.leftPoint != null) {
-                    val bottomLeftPoint = Point(
-                        redNode.key.x - (redNode.key.x - topNode.leftPoint.x),
-                        redNode.key.y
-                    )
-                    if (redNodes[bottomLeftPoint] != null || greenPoints.contains(bottomLeftPoint)) {
-                        add(
-                            Rectangle(
-                                topNode.leftPoint,
-                                Dimension(
-                                    redNode.key.x - topNode.leftPoint.x + 1,
-                                    redNode.key.y - topPoint.y + 1
-                                )
-                            )
-                        )
-                    }
-                }
-                if (topNode.rightPoint != null) {
-                    val bottomRightPoint = Point(
-                        redNode.key.x + (topNode.rightPoint.x - redNode.key.x),
-                        redNode.key.y
-                    )
-                    if (redNodes[bottomRightPoint] != null || greenPoints.contains(bottomRightPoint)) {
-                        add(
-                            Rectangle(
-                                topPoint,
-                                Dimension(
-                                    topNode.rightPoint.x - redNode.key.x + 1,
-                                    redNode.key.y - topPoint.y + 1
-                                )
-                            )
-                        )
-                    }
-                }
+            val topPoint = if (greenBorderPoints.contains(Point(point.x, point.y - 1))) {
+                val nextY = xPaths[point.x]
+                    ?.filter { it < point.y }
+                    ?.maxOrNull()
+                if (nextY !== null) Point(point.x, nextY) else null
+            } else {
+                null
             }
-            if (bottomPoint != null) {
-                val bottomNode = redNodes[bottomPoint]!!
-                if (bottomNode.leftPoint != null) {
-                    val topLeftPoint = Point(
-                        redNode.key.x - (redNode.key.x - bottomNode.leftPoint.x),
-                        redNode.key.y
-                    )
-                    if (redNodes[topLeftPoint] != null || greenPoints.contains(topLeftPoint)) {
-                        add(
-                            Rectangle(
-                                topLeftPoint,
-                                Dimension(
-                                    redNode.key.x - bottomNode.leftPoint.x + 1,
-                                    bottomPoint.y - redNode.key.y + 1
-                                )
-                            )
-                        )
-                    }
-                }
-                if (bottomNode.rightPoint != null) {
-                    val topRightPoint = Point(
-                        redNode.key.x + (bottomNode.rightPoint.x - redNode.key.x),
-                        redNode.key.y
-                    )
-                    if (redNodes[topRightPoint] != null || greenPoints.contains(topRightPoint)) {
-                        add(
-                            Rectangle(
-                                redNode.key,
-                                Dimension(
-                                    bottomNode.rightPoint.x - redNode.key.x + 1,
-                                    bottomPoint.y - redNode.key.y + 1
-                                )
-                            )
-                        )
-                    }
-                }
+            val bottomPoint = if (greenBorderPoints.contains(Point(point.x, point.y + 1))) {
+                val nextY = xPaths[point.x]
+                    ?.filter { it > point.y }
+                    ?.minOrNull()
+                if (nextY !== null) Point(point.x, nextY) else null
+            } else {
+                null
             }
+
+            set(
+                point,
+                Node(
+                    leftPoint,
+                    rightPoint,
+                    topPoint,
+                    bottomPoint
+                )
+            )
         }
     }
+
+    return Nodes(
+        red = redNodes,
+        all = redNodes + greenNodes,
+    )
 }
 
 // Common

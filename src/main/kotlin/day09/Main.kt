@@ -92,15 +92,14 @@ fun minMax(a: Point, b: Point): Rect {
 fun hasCollision(rect: Rect, points: List<Point>): Boolean {
     for (i in 0 until points.size) {
         val compareToRect = minMax(points[i], points[(i + 1) % points.size])
-        if (noCollisionBetweenRects(rect, compareToRect)) {
-            continue
+        if (rectanglesCollide(rect, compareToRect)) {
+            return true
         }
-        return true
     }
 
     return false
 }
 
-fun noCollisionBetweenRects(a: Rect, b: Rect): Boolean {
-    return b.maxY < a.minY + 1 || b.minY > a.maxY - 1 || b.maxX < a.minX + 1 || b.minX > a.maxX - 1
+fun rectanglesCollide(a: Rect, b: Rect): Boolean {
+    return b.maxY > a.minY && b.minY < a.maxY && b.maxX > a.minX && b.minX < a.maxX
 }
